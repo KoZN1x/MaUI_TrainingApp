@@ -1,0 +1,174 @@
+# MauiTrainApp
+
+A strength-training log for Android and Windows. Plans are assembled from
+exercises, a workout runs off a plan, weights and reps are edited while the set
+is happening, and history and progress are derived from finished workouts.
+
+The app is fully offline: data lives in SQLite inside the app's private
+directory. There is no server and no sync.
+
+## Features
+
+**Today** — what to train now, a week strip with marks, a 30-day summary,
+recent workouts.
+
+**Plans** — exercises with sets, reps and weight. A plan can be bound to days
+of the week; the app then suggests the nearest scheduled one instead of
+whichever comes first. Exercise order is changed with arrows or by dragging.
+
+**Workout** — stopwatch, set progress, accumulated volume. Weight and reps are
+adjusted with step buttons or typed in, fractional values included. A set or an
+exercise can be deleted, and an exercise can be added or reordered mid-workout
+without touching the plan.
+
+**History** — workouts by month, details of each, database export through the
+system share sheet.
+
+**Progress** — volume by week, muscle-group distribution, records, and an
+exercise card with its trend and an estimated one-rep max.
+
+## Running it
+
+You need the .NET 10 SDK and the MAUI workload:
+
+```
+dotnet workload install maui
+```
+
+Windows:
+
+```
+dotnet build MauiTrainApp/MauiTrainApp.Client.csproj -f net10.0-windows10.0.19041.0
+dotnet run --project MauiTrainApp/MauiTrainApp.Client.csproj -f net10.0-windows10.0.19041.0
+```
+
+Android — a signed APK:
+
+```
+dotnet publish MauiTrainApp/MauiTrainApp.Client.csproj -f net10.0-android -c Release
+```
+
+The file lands at `MauiTrainApp/bin/Release/net10.0-android/publish/com.companyname.mauitrainapp-Signed.apk`.
+Install it over the previous version: the database survives because it sits in
+the app's private directory and migrations run at startup. Uninstalling the app
+takes the data with it.
+
+Tests:
+
+```
+dotnet test MauiTrainApp.Tests/MauiTrainApp.Tests.csproj
+```
+
+## Layout
+
+```
+MauiTrainApp.Domain          entities, value objects, invariants, read models
+MauiTrainApp.Core            CQRS plumbing and exception handling
+MauiTrainApp.Application     commands and queries with their handlers
+MauiTrainApp.Infrastructure  EF Core, SQLite, records, mappers, repositories
+MauiTrainApp                 MAUI client: pages, view models, navigation
+MauiTrainApp.Tests           tests (171)
+```
+
+Dependencies point inward: Domain knows nobody, Application knows Domain and
+Core, Infrastructure knows Domain, the client knows all of them.
+
+## Decisions worth knowing before you edit
+
+**The domain does not know about EF.** Entities (`Exercise`, `Workout`,
+`TrainingPlan`) and database records (`ExerciseRecord`, `WorkoutRecord`) are
+separate types with hand-written mappers between them. The cost is an explicit
+record layer; the payoff is a domain that does not drag an ORM behind it.
+
+**Aggregates are closed.** Collections are exposed only as
+`IReadOnlyCollection` and are changed solely through aggregate methods that
+hold the invariants. A broken invariant throws `InvariantException`.
+
+**CQRS is hand-rolled, no MediatR.** Handlers are registered by type
+(`AddCommand<TCommand, TResult, THandler>`) and dispatched through `ISender`
+against a dictionary built at startup. "Forgot to register a handler" is a
+compile error, not a runtime one.
+
+Every command or query is a folder of three files: message, result, handler.
+Handlers are `internal`.
+
+**Reads and writes are separate.** `IWriteRepository<TEntity>` hands out
+entities to mutate; `IReadRepository<TListItem, TDetails>` returns flat read
+models for screens. `IQueryable` never leaks out.
+
+**Errors are exceptions, not return codes.** `AppException` and its
+descendants (`ValidationException`, `NotFoundException`, `InvariantException`).
+`ExceptionHandlingSender` catches them at the boundary, logs, and translates
+them into `ValidationException` for the client; `OperationCanceledException` is
+rethrown untouched.
+
+**MVVM via CommunityToolkit.Mvvm.** `[ObservableProperty]` goes **on fields**,
+not on partial properties — otherwise MVVMTK0041. Commands use `[RelayCommand]`.
+
+## SQLite and EF pitfalls
+
+Learned the hard way; each of these fails silently:
+
+- **SQLite cannot `ORDER BY` a `DateTimeOffset`.** Sort by dates in memory,
+  after materializing.
+- **`SelectMany` over a JSON column does not translate.** `WorkingSet` is
+  stored through a JSON converter, so flatten the collection after
+  `ToListAsync`.
+- **Child order is not guaranteed without an explicit field.** `ExerciseSet`
+  carries `Position`; aggregate mappers write it as the index and read back
+  with `OrderBy`. Without it, exercise order drifts apart between screens.
+- **Migrations stay additive.** `AddColumn` and `CreateTable` only — no
+  `DropColumn`, no renames. The database lives on a user's phone and there is
+  nothing to roll it back from.
+
+## MAUI pitfalls
+
+- **`TapGestureRecognizer` never fires on an element with no background.**
+  Put the gesture on a `Border` with a real `BackgroundColor`, or taps fall
+  through.
+- **`RefreshView` invokes its own `Command` when `IsRefreshing` is set to
+  `true` from code.** That is why the base view model keeps `IsBusy` and
+  `IsRefreshing` as separate properties and only ever clears `IsRefreshing`.
+- **`SwipeView` does not respond to a mouse drag.** The gesture is invisible
+  and does not work on desktop at all — deletion lives on visible buttons
+  instead.
+- **`Keyboard.Numeric` on Android blocks the decimal separator.** Hence
+  `NumericEntry` plus `DecimalNumberKeyListener`, which accepts both `.` and
+  `,`.
+
+## Tests
+
+171 tests, mostly integration: a real provider is built over SQLite and
+commands and queries run through `ISender`. There are almost no mocks —
+behaviour is checked across the public boundary rather than by asserting calls.
+
+Test classes run **sequentially**. Each holds its own database file, but
+`SqliteConnection.ClearAllPools()` in teardown is process-wide, so running
+classes in parallel makes them knock each other over. Disabled through
+`xunit.runner.json`.
+
+## Known gaps
+
+- No CI, no `.editorconfig`, no central package versioning.
+- No transaction boundary: every repository call does its own
+  `SaveChangesAsync`, so a command spanning two aggregates is not atomic.
+- No concurrency control — irrelevant on a single device, needed the moment
+  there is sync.
+- The JSON in `WorkingSets` is not versioned: changing the value's shape will
+  quietly break stored rows.
+- Lists are not virtualized (`BindableLayout` inside a `ScrollView`), and every
+  tab reloads on appearing — this will show as history grows.
+- Export only; there is no import.
+- Signed with a debug key, package id straight from the template.
+
+## Versions
+
+The Android version lives in `MauiTrainApp/MauiTrainApp.Client.csproj`:
+`ApplicationVersion` is the Android version code and goes up with every
+release; `ApplicationDisplayVersion` is what the user sees.
+
+| Version | Code | What changed |
+|---|---|---|
+| 1.2 | 3 | Deleting and reordering exercises in a workout, reordering in plans, drag and drop |
+| 1.1 | 2 | Typed numeric input, weekday plan scheduling, database export, Progress tab, AOT |
+| 1.0 | 1 | First build: plans, workout, history, progress |

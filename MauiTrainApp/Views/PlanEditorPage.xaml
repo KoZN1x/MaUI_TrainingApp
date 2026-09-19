@@ -56,6 +56,10 @@
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="items:PlannedExerciseViewModel">
                             <Border Style="{StaticResource Card}">
+                                <Border.GestureRecognizers>
+                                    <DragGestureRecognizer CanDrag="True" DragStarting="OnExerciseDragStarting" />
+                                    <DropGestureRecognizer AllowDrop="True" Drop="OnExerciseDrop" />
+                                </Border.GestureRecognizers>
                                 <VerticalStackLayout Spacing="{StaticResource Space3}">
 
                                     <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="{StaticResource Space2}">

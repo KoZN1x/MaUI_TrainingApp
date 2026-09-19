@@ -9,7 +9,9 @@ using MauiTrainApp.Application.CQRS.Commands.CreateTrainingPlan;
 using MauiTrainApp.Application.CQRS.Commands.DeleteExercise;
 using MauiTrainApp.Application.CQRS.Commands.DeleteTrainingPlan;
 using MauiTrainApp.Application.CQRS.Commands.DeleteWorkout;
+using MauiTrainApp.Application.CQRS.Commands.MovePerformedExerciseSet;
 using MauiTrainApp.Application.CQRS.Commands.MovePlannedExerciseSet;
+using MauiTrainApp.Application.CQRS.Commands.RemovePerformedExerciseSet;
 using MauiTrainApp.Application.CQRS.Commands.RemovePerformedWorkingSet;
 using MauiTrainApp.Application.CQRS.Commands.RemovePlannedExerciseSet;
 using MauiTrainApp.Application.CQRS.Commands.RenameTrainingPlan;
@@ -71,7 +73,9 @@ namespace MauiTrainApp.Application.DI
                     .AddCommand<AddPerformedWorkingSetCommand, AddPerformedWorkingSetResult, AddPerformedWorkingSetCommandHandler>()
                     .AddCommand<AddPerformedExerciseSetCommand, AddPerformedExerciseSetResult, AddPerformedExerciseSetCommandHandler>()
                     .AddCommand<RemovePerformedWorkingSetCommand, RemovePerformedWorkingSetResult, RemovePerformedWorkingSetCommandHandler>()
-                    .AddCommand<MovePlannedExerciseSetCommand, MovePlannedExerciseSetResult, MovePlannedExerciseSetCommandHandler>();
+                    .AddCommand<MovePlannedExerciseSetCommand, MovePlannedExerciseSetResult, MovePlannedExerciseSetCommandHandler>()
+                    .AddCommand<RemovePerformedExerciseSetCommand, RemovePerformedExerciseSetResult, RemovePerformedExerciseSetCommandHandler>()
+                    .AddCommand<MovePerformedExerciseSetCommand, MovePerformedExerciseSetResult, MovePerformedExerciseSetCommandHandler>();
             }
 
             private IServiceCollection AddQueries()

@@ -47,9 +47,13 @@
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="items:WorkoutExerciseViewModel">
                         <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <DragGestureRecognizer CanDrag="True" DragStarting="OnExerciseDragStarting" />
+                                <DropGestureRecognizer AllowDrop="True" Drop="OnExerciseDrop" />
+                            </Border.GestureRecognizers>
                             <VerticalStackLayout Spacing="{StaticResource Space3}">
 
-                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Space3}">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="{StaticResource Space2}">
                                     <Grid.GestureRecognizers>
                                         <TapGestureRecognizer
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:WorkoutViewModel}}, Path=ToggleExerciseCommand}"
@@ -78,11 +82,29 @@
 
                                     <Button
                                         Grid.Column="2"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:WorkoutViewModel}}, Path=CompleteExerciseCommand}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:WorkoutViewModel}}, Path=MoveExerciseUpCommand}"
                                         CommandParameter="{Binding .}"
-                                        IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBool}}"
-                                        Style="{StaticResource GhostButton}"
-                                        Text="Отметить всё" />
+                                        IsEnabled="{Binding CanMoveUp}"
+                                        Style="{StaticResource StepButtonSmall}"
+                                        Text="↑"
+                                        VerticalOptions="Center" />
+
+                                    <Button
+                                        Grid.Column="3"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:WorkoutViewModel}}, Path=MoveExerciseDownCommand}"
+                                        CommandParameter="{Binding .}"
+                                        IsEnabled="{Binding CanMoveDown}"
+                                        Style="{StaticResource StepButtonSmall}"
+                                        Text="↓"
+                                        VerticalOptions="Center" />
+
+                                    <Button
+                                        Grid.Column="4"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:WorkoutViewModel}}, Path=RemoveExerciseCommand}"
+                                        CommandParameter="{Binding .}"
+                                        Style="{StaticResource DeleteButton}"
+                                        Text="🗑"
+                                        VerticalOptions="Center" />
                                 </Grid>
 
                                 <Grid
@@ -176,12 +198,23 @@
                                     </BindableLayout.ItemTemplate>
                                 </VerticalStackLayout>
 
-                                <Button
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:WorkoutViewModel}}, Path=AddWorkingSetCommand}"
-                                    CommandParameter="{Binding .}"
-                                    IsVisible="{Binding IsExpanded}"
-                                    Style="{StaticResource GhostButton}"
-                                    Text="+ Подход" />
+                                <Grid
+                                    ColumnDefinitions="*,*"
+                                    ColumnSpacing="{StaticResource Space3}"
+                                    IsVisible="{Binding IsExpanded}">
+                                    <Button
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:WorkoutViewModel}}, Path=AddWorkingSetCommand}"
+                                        CommandParameter="{Binding .}"
+                                        Style="{StaticResource GhostButton}"
+                                        Text="+ Подход" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:WorkoutViewModel}}, Path=CompleteExerciseCommand}"
+                                        CommandParameter="{Binding .}"
+                                        IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBool}}"
+                                        Style="{StaticResource GhostButton}"
+                                        Text="Отметить всё" />
+                                </Grid>
 
                             </VerticalStackLayout>
                         </Border>

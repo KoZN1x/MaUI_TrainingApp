@@ -7,6 +7,8 @@ using MauiTrainApp.Application.CQRS.Commands.CompleteExerciseSet;
 using MauiTrainApp.Application.CQRS.Commands.CompleteWorkingSet;
 using MauiTrainApp.Application.CQRS.Commands.CompleteWorkout;
 using MauiTrainApp.Application.CQRS.Commands.DeleteWorkout;
+using MauiTrainApp.Application.CQRS.Commands.MovePerformedExerciseSet;
+using MauiTrainApp.Application.CQRS.Commands.RemovePerformedExerciseSet;
 using MauiTrainApp.Application.CQRS.Commands.RemovePerformedWorkingSet;
 using MauiTrainApp.Application.CQRS.Commands.ResetWorkingSet;
 using MauiTrainApp.Application.CQRS.Commands.UpdatePerformedWorkingSet;
@@ -197,6 +199,70 @@ namespace MauiTrainApp.ViewModels
                 exercise.Remove(workingSet);
 
                 Refresh();
+            }, cancellationToken);
+        }
+
+        [RelayCommand]
+        private Task MoveExerciseUpAsync(WorkoutExerciseViewModel exercise, CancellationToken cancellationToken) =>
+            MoveExerciseAsync(exercise, Exercises.IndexOf(exercise) - 1, cancellationToken);
+
+        [RelayCommand]
+        private Task MoveExerciseDownAsync(WorkoutExerciseViewModel exercise, CancellationToken cancellationToken) =>
+            MoveExerciseAsync(exercise, Exercises.IndexOf(exercise) + 1, cancellationToken);
+
+        public Task DropExerciseAsync(WorkoutExerciseViewModel dragged, WorkoutExerciseViewModel target) =>
+            MoveExerciseAsync(dragged, Exercises.IndexOf(target), CancellationToken.None);
+
+        private Task MoveExerciseAsync(
+            WorkoutExerciseViewModel exercise,
+            int newIndex,
+            CancellationToken cancellationToken)
+        {
+            return RunAsync(async token =>
+            {
+                var index = Exercises.IndexOf(exercise);
+
+                if (index < 0 || newIndex < 0 || newIndex >= Exercises.Count || index == newIndex)
+                {
+                    return;
+                }
+
+                await SendAsync(
+                    new MovePerformedExerciseSetCommand(_workoutId, exercise.Id, newIndex),
+                    token);
+
+                Exercises.Move(index, newIndex);
+
+                RefreshOrder();
+            }, cancellationToken);
+        }
+
+        private void RefreshOrder()
+        {
+            for (var index = 0; index < Exercises.Count; index++)
+            {
+                Exercises[index].SetOrder(index, Exercises.Count);
+            }
+        }
+
+        [RelayCommand]
+        private Task RemoveExerciseAsync(WorkoutExerciseViewModel exercise, CancellationToken cancellationToken)
+        {
+            return RunAsync(async token =>
+            {
+                var confirmed = await _dialogs.ConfirmAsync(
+                    $"Убрать «{exercise.ExerciseName}»?",
+                    "Упражнение и все его подходы исчезнут из этой тренировки. План не изменится.",
+                    "Убрать");
+
+                if (!confirmed)
+                {
+                    return;
+                }
+
+                await SendAsync(new RemovePerformedExerciseSetCommand(_workoutId, exercise.Id), token);
+
+                await LoadCoreAsync(null, token);
             }, cancellationToken);
         }
 
@@ -468,6 +534,8 @@ namespace MauiTrainApp.ViewModels
 
         private void Refresh()
         {
+            RefreshOrder();
+
             var workingSets = Exercises.SelectMany(x => x.WorkingSets).ToList();
             var completed = workingSets.Count(x => x.IsCompleted);
 

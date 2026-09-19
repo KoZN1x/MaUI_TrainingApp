@@ -413,17 +413,25 @@ namespace MauiTrainApp.ViewModels
             return true;
         }
 
+        public Task DropExerciseAsync(PlannedExerciseViewModel dragged, PlannedExerciseViewModel target) =>
+            MoveToAsync(dragged, Exercises.IndexOf(target), CancellationToken.None);
+
         private Task MoveAsync(
             PlannedExerciseViewModel exercise,
             int offset,
+            CancellationToken cancellationToken) =>
+            MoveToAsync(exercise, Exercises.IndexOf(exercise) + offset, cancellationToken);
+
+        private Task MoveToAsync(
+            PlannedExerciseViewModel exercise,
+            int newIndex,
             CancellationToken cancellationToken)
         {
             return RunAsync(async token =>
             {
                 var index = Exercises.IndexOf(exercise);
-                var newIndex = index + offset;
 
-                if (index < 0 || newIndex < 0 || newIndex >= Exercises.Count)
+                if (index < 0 || newIndex < 0 || newIndex >= Exercises.Count || index == newIndex)
                 {
                     return;
                 }

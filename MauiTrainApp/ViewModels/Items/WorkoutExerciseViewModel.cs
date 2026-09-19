@@ -16,6 +16,15 @@ namespace MauiTrainApp.ViewModels.Items
         private bool _isExpanded;
 
         [ObservableProperty]
+        private int _number;
+
+        [ObservableProperty]
+        private bool _canMoveUp;
+
+        [ObservableProperty]
+        private bool _canMoveDown;
+
+        [ObservableProperty]
         private string _badgeText = string.Empty;
 
         [ObservableProperty]
@@ -24,7 +33,7 @@ namespace MauiTrainApp.ViewModels.Items
         public WorkoutExerciseViewModel(ExerciseSetReadModel exerciseSet, int number)
         {
             Id = exerciseSet.Id;
-            Number = number;
+            _number = number;
             ExerciseId = exerciseSet.ExerciseId;
             ExerciseName = exerciseSet.ExerciseName;
 
@@ -39,8 +48,6 @@ namespace MauiTrainApp.ViewModels.Items
         }
 
         public Guid Id { get; }
-
-        public int Number { get; }
 
         public Guid ExerciseId { get; }
 
@@ -67,6 +74,15 @@ namespace MauiTrainApp.ViewModels.Items
             {
                 WorkingSets[index].Index = index;
             }
+
+            Refresh();
+        }
+
+        public void SetOrder(int index, int count)
+        {
+            Number = index + 1;
+            CanMoveUp = index > 0;
+            CanMoveDown = index < count - 1;
 
             Refresh();
         }

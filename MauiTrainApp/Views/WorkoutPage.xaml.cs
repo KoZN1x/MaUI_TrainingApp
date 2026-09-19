@@ -9,6 +9,8 @@ namespace MauiTrainApp.Views
     {
         private const int ExpandSettleMilliseconds = 120;
 
+        private WorkoutExerciseViewModel? _dragged;
+
         public WorkoutPage(WorkoutViewModel viewModel)
             : base(viewModel)
         {
@@ -34,6 +36,31 @@ namespace MauiTrainApp.Views
             {
                 viewModel.EditWorkingSetCommand.Execute(workingSet);
             }
+        }
+
+        private void OnExerciseDragStarting(object? sender, DragStartingEventArgs e)
+        {
+            if (sender is Element { BindingContext: WorkoutExerciseViewModel exercise })
+            {
+                _dragged = exercise;
+            }
+        }
+
+        private async void OnExerciseDrop(object? sender, DropEventArgs e)
+        {
+            if (_dragged is null
+                || sender is not Element { BindingContext: WorkoutExerciseViewModel target }
+                || BindingContext is not WorkoutViewModel viewModel
+                || ReferenceEquals(_dragged, target))
+            {
+                return;
+            }
+
+            var dragged = _dragged;
+
+            _dragged = null;
+
+            await viewModel.DropExerciseAsync(dragged, target);
         }
 
         private async void OnExerciseExpanded(object? sender, WorkoutExerciseViewModel exercise)
