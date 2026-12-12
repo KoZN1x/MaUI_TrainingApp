@@ -28,6 +28,7 @@ namespace MauiTrainApp.Infrastructure.Database.Seeding
                 || await _dbContext.TrainingPlans.AnyAsync(cancellationToken))
             {
                 await BackfillMuscleGroupsAsync(cancellationToken);
+                await BackfillCatalogAsync(cancellationToken);
 
                 return;
             }
@@ -42,12 +43,68 @@ namespace MauiTrainApp.Infrastructure.Database.Seeding
 
                 await _trainingPlans.AddAsync(new TrainingPlan(plan.Name, exerciseSets), cancellationToken);
             }
+
+            await SetCatalogVersionAsync(SeedCatalog.Version, cancellationToken);
+        }
+
+        /// <summary>
+        /// Adds exercises that joined the catalog after this database was seeded. Runs once per catalog version,
+        /// so an exercise the user deleted or renamed afterwards is not brought back on the next start.
+        /// </summary>
+        private async Task BackfillCatalogAsync(CancellationToken cancellationToken)
+        {
+            // Databases seeded before versioning carry 0, but already hold the first catalog.
+            var version = Math.Max(await GetCatalogVersionAsync(cancellationToken), 1);
+
+            if (version >= SeedCatalog.Version)
+            {
+                return;
+            }
+
+            var stored = (await _dbContext.Exercises.Select(x => x.Name).ToListAsync(cancellationToken))
+                .Select(SeedCatalog.Normalize)
+                .ToHashSet();
+
+            foreach (var seed in SeedCatalog.Exercises.Where(x => x.Since > version))
+            {
+                if (seed.AllNames.Any(name => stored.Contains(SeedCatalog.Normalize(name))))
+                {
+                    continue;
+                }
+
+                await _exercises.AddAsync(
+                    new Exercise(seed.Name, seed.Description, seed.MuscleGroup),
+                    cancellationToken);
+            }
+
+            await SetCatalogVersionAsync(SeedCatalog.Version, cancellationToken);
+        }
+
+        private async Task<int> GetCatalogVersionAsync(CancellationToken cancellationToken)
+        {
+            await _dbContext.Database.OpenConnectionAsync(cancellationToken);
+
+            try
+            {
+                await using var command = _dbContext.Database.GetDbConnection().CreateCommand();
+                command.CommandText = "PRAGMA user_version";
+
+                return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken));
+            }
+            finally
+            {
+                await _dbContext.Database.CloseConnectionAsync();
+            }
+        }
+
+        private Task SetCatalogVersionAsync(int version, CancellationToken cancellationToken)
+        {
+            // PRAGMA takes no parameters; the value is an int, so inlining it is safe.
+            return _dbContext.Database.ExecuteSqlRawAsync($"PRAGMA user_version = {version:D}", cancellationToken);
         }
 
         private async Task BackfillMuscleGroupsAsync(CancellationToken cancellationToken)
         {
-            var known = SeedCatalog.Exercises.ToDictionary(x => x.Name, x => x.MuscleGroup);
-
             var untagged = await _dbContext.Exercises
                 .Where(x => x.MuscleGroup == MuscleGroup.Other)
                 .ToListAsync(cancellationToken);
@@ -56,7 +113,9 @@ namespace MauiTrainApp.Infrastructure.Database.Seeding
 
             foreach (var record in untagged)
             {
-                if (!known.TryGetValue(record.Name, out var muscleGroup) || muscleGroup == MuscleGroup.Other)
+                var muscleGroup = SeedCatalog.Find(record.Name)?.MuscleGroup ?? MuscleGroup.Other;
+
+                if (muscleGroup == MuscleGroup.Other)
                 {
                     continue;
                 }
