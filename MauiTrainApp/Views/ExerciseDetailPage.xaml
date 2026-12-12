@@ -3,10 +3,11 @@
     x:Class="MauiTrainApp.Views.ExerciseDetailPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MauiTrainApp.Localization"
     xmlns:base="clr-namespace:MauiTrainApp.Views.Base"
     xmlns:controls="clr-namespace:MauiTrainApp.Controls"
-    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items"
-    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels"
+    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items;assembly=MauiTrainApp.Presentation"
+    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels;assembly=MauiTrainApp.Presentation"
     x:DataType="viewModels:ExerciseDetailViewModel"
     Title="{Binding Name}">
 
@@ -34,9 +35,9 @@
 
                         <controls:SectionHeader
                             ActionCommand="{Binding StartEditCommand}"
-                            ActionText="Изменить"
+                            ActionText="{loc:Tr CommonEdit}"
                             IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBool}}"
-                            Title="Описание" />
+                            Title="{loc:Tr ExerciseDetailDescription}" />
 
                         <Label
                             IsVisible="{Binding IsEditing, Converter={StaticResource InvertedBool}}"
@@ -45,24 +46,24 @@
                         <Label
                             IsVisible="{Binding HasDescription, Converter={StaticResource InvertedBool}}"
                             Style="{StaticResource Muted}"
-                            Text="Описания пока нет" />
+                            Text="{loc:Tr ExerciseDetailNoDescription}" />
 
                         <VerticalStackLayout IsVisible="{Binding IsEditing}" Spacing="{StaticResource Space3}">
                             <Editor
                                 AutoSize="TextChanges"
                                 MinimumHeightRequest="90"
-                                Placeholder="Техника, нюансы, на что обратить внимание"
+                                Placeholder="{loc:Tr ExerciseDetailDescriptionPlaceholder}"
                                 Text="{Binding DescriptionDraft}" />
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Space3}">
                                 <Button
                                     Command="{Binding SaveDescriptionCommand}"
                                     Style="{StaticResource PrimaryButton}"
-                                    Text="Сохранить" />
+                                    Text="{loc:Tr CommonSave}" />
                                 <Button
                                     Grid.Column="1"
                                     Command="{Binding CancelEditCommand}"
                                     Style="{StaticResource SecondaryButton}"
-                                    Text="Отмена" />
+                                    Text="{loc:Tr CommonCancel}" />
                             </Grid>
                         </VerticalStackLayout>
 
@@ -74,34 +75,34 @@
                     ColumnSpacing="{StaticResource Space3}"
                     RowDefinitions="Auto,Auto"
                     RowSpacing="{StaticResource Space3}">
-                    <controls:StatTile Caption="Лучший подход" Value="{Binding BestSetText}" />
+                    <controls:StatTile Caption="{loc:Tr ExerciseDetailBestSet}" Value="{Binding BestSetText}" />
                     <controls:StatTile
                         Grid.Column="1"
-                        Caption="Оценка 1ПМ"
+                        Caption="{loc:Tr ExerciseDetailEstimatedOneRm}"
                         Value="{Binding OneRepMaxText}" />
                     <controls:StatTile
                         Grid.Row="1"
-                        Caption="Лучший объём"
+                        Caption="{loc:Tr ExerciseDetailBestVolume}"
                         Value="{Binding BestVolumeText}" />
                     <controls:StatTile
                         Grid.Row="1"
                         Grid.Column="1"
-                        Caption="Тренировок"
+                        Caption="{loc:Tr CommonWorkouts}"
                         Value="{Binding SessionCountText}" />
                 </Grid>
 
-                <controls:SectionHeader IsVisible="{Binding HasSessions}" Title="Рабочий вес" />
+                <controls:SectionHeader IsVisible="{Binding HasSessions}" Title="{loc:Tr ExerciseDetailWorkingWeight}" />
 
                 <Border IsVisible="{Binding HasSessions}" Style="{StaticResource Card}">
                     <controls:BarChartView ChartHeight="100" ItemsSource="{Binding WeightChart}" />
                 </Border>
 
-                <controls:SectionHeader IsVisible="{Binding HasSessions}" Title="Последние подходы" />
+                <controls:SectionHeader IsVisible="{Binding HasSessions}" Title="{loc:Tr ExerciseDetailRecentSets}" />
 
                 <Border IsVisible="{Binding HasSessions, Converter={StaticResource InvertedBool}}" Style="{StaticResource Card}">
                     <Label
                         Style="{StaticResource Muted}"
-                        Text="Это упражнение ещё ни разу не выполнялось" />
+                        Text="{loc:Tr ExerciseDetailNeverPerformed}" />
                 </Border>
 
                 <VerticalStackLayout
@@ -128,7 +129,7 @@
                 <Button
                     Command="{Binding DeleteCommand}"
                     Style="{StaticResource GhostButton}"
-                    Text="Удалить упражнение" />
+                    Text="{loc:Tr ExerciseDetailDelete}" />
 
             </VerticalStackLayout>
         </ScrollView>

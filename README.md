@@ -27,6 +27,9 @@ system share sheet.
 **Progress** — volume by week, muscle-group distribution, records, and an
 exercise card with its trend and an estimated one-rep max.
 
+**Localization** — the UI is available in Russian and English. The language is
+chosen in Settings; "System" follows the device language.
+
 ## Running it
 
 You need the .NET 10 SDK and the MAUI workload:

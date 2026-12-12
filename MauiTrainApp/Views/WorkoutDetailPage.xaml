@@ -3,10 +3,11 @@
     x:Class="MauiTrainApp.Views.WorkoutDetailPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MauiTrainApp.Localization"
     xmlns:base="clr-namespace:MauiTrainApp.Views.Base"
     xmlns:controls="clr-namespace:MauiTrainApp.Controls"
-    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items"
-    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels"
+    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items;assembly=MauiTrainApp.Presentation"
+    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels;assembly=MauiTrainApp.Presentation"
     x:DataType="viewModels:WorkoutDetailViewModel"
     Title="{Binding Title}">
 
@@ -81,11 +82,11 @@
                 Command="{Binding RepeatCommand}"
                 IsVisible="{Binding CanRepeat}"
                 Style="{StaticResource PrimaryButton}"
-                Text="Повторить эту тренировку" />
+                Text="{loc:Tr WorkoutDetailRepeat}" />
             <Button
                 Command="{Binding DeleteCommand}"
                 Style="{StaticResource GhostButton}"
-                Text="Удалить тренировку" />
+                Text="{loc:Tr WorkoutDetailDelete}" />
         </VerticalStackLayout>
 
     </Grid>

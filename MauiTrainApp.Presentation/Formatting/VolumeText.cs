@@ -1,4 +1,5 @@
 using System.Globalization;
+using MauiTrainApp.Localization;
 
 namespace MauiTrainApp.Formatting;
 
@@ -9,7 +10,7 @@ public static class VolumeText
     public static string ToText(double volume)
     {
         return volume >= TonThreshold
-            ? $"{(volume / TonThreshold).ToString("0.0", CultureInfo.CurrentCulture)} т"
-            : $"{Math.Round(volume).ToString("0", CultureInfo.CurrentCulture)} кг";
+            ? AppText.Get("UnitTonFormat", (volume / TonThreshold).ToString("0.0", CultureInfo.CurrentCulture))
+            : AppText.Get("UnitKgFormat", Math.Round(volume).ToString("0", CultureInfo.CurrentCulture));
     }
 }

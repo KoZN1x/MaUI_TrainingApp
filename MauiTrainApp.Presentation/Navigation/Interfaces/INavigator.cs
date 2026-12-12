@@ -20,5 +20,7 @@ public interface INavigator
 
     Task GoToProgressAsync();
 
+    Task GoToSettingsAsync();
+
     Task GoBackAsync();
 }

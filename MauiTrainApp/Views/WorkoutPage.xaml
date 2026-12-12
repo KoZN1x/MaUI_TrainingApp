@@ -3,10 +3,11 @@
     x:Class="MauiTrainApp.Views.WorkoutPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MauiTrainApp.Localization"
     xmlns:base="clr-namespace:MauiTrainApp.Views.Base"
     xmlns:controls="clr-namespace:MauiTrainApp.Controls"
-    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items"
-    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels"
+    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items;assembly=MauiTrainApp.Presentation"
+    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels;assembly=MauiTrainApp.Presentation"
     x:DataType="viewModels:WorkoutViewModel"
     Title="{Binding Title}">
 
@@ -115,13 +116,13 @@
                                         Grid.Column="2"
                                         FontSize="10"
                                         HorizontalTextAlignment="Center"
-                                        Text="кг"
+                                        Text="{loc:Tr WorkoutKgHeader}"
                                         TextColor="{StaticResource Neutral500}" />
                                     <Label
                                         Grid.Column="5"
                                         FontSize="10"
                                         HorizontalTextAlignment="Center"
-                                        Text="повт"
+                                        Text="{loc:Tr WorkoutRepsHeader}"
                                         TextColor="{StaticResource Neutral500}" />
                                 </Grid>
 
@@ -206,14 +207,14 @@
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:WorkoutViewModel}}, Path=AddWorkingSetCommand}"
                                         CommandParameter="{Binding .}"
                                         Style="{StaticResource GhostButton}"
-                                        Text="+ Подход" />
+                                        Text="{loc:Tr WorkoutAddSet}" />
                                     <Button
                                         Grid.Column="1"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:WorkoutViewModel}}, Path=CompleteExerciseCommand}"
                                         CommandParameter="{Binding .}"
                                         IsVisible="{Binding IsCompleted, Converter={StaticResource InvertedBool}}"
                                         Style="{StaticResource GhostButton}"
-                                        Text="Отметить всё" />
+                                        Text="{loc:Tr WorkoutCompleteAll}" />
                                 </Grid>
 
                             </VerticalStackLayout>
@@ -226,18 +227,18 @@
                     Command="{Binding StartPickingCommand}"
                     IsVisible="{Binding IsLoaded}"
                     Style="{StaticResource SecondaryButton}"
-                    Text="+ Упражнение" />
+                    Text="{loc:Tr WorkoutAddExercise}" />
 
                 <Border IsVisible="{Binding IsPicking}" Style="{StaticResource Card}">
                     <VerticalStackLayout Spacing="{StaticResource Space3}">
 
                         <Grid ColumnDefinitions="*,Auto">
-                            <Label Style="{StaticResource SectionCaption}" Text="Выберите упражнение" />
+                            <Label Style="{StaticResource SectionCaption}" Text="{loc:Tr CommonPickExercise}" />
                             <Button
                                 Grid.Column="1"
                                 Command="{Binding CancelPickingCommand}"
                                 Style="{StaticResource GhostButton}"
-                                Text="Закрыть" />
+                                Text="{loc:Tr CommonClose}" />
                         </Grid>
 
                         <VerticalStackLayout
@@ -285,7 +286,7 @@
             <Button
                 Command="{Binding CancelWorkoutCommand}"
                 Style="{StaticResource GhostButton}"
-                Text="Отменить тренировку" />
+                Text="{loc:Tr WorkoutCancel}" />
         </VerticalStackLayout>
 
     </Grid>

@@ -1,22 +1,20 @@
 using MauiTrainApp.Domain.Enums;
+using MauiTrainApp.Localization;
 
 namespace MauiTrainApp.Formatting;
 
 public static class MuscleGroupText
 {
-    public const string Unknown = "Другое";
+    public static string Unknown => AppText.Get("MuscleOther");
 
-    private static readonly Dictionary<MuscleGroup, string> Names = new()
+    public static string ToName(MuscleGroup muscleGroup) => muscleGroup switch
     {
-        [MuscleGroup.Chest] = "Грудь",
-        [MuscleGroup.Back] = "Спина",
-        [MuscleGroup.Legs] = "Ноги",
-        [MuscleGroup.Shoulders] = "Плечи",
-        [MuscleGroup.Arms] = "Руки",
-        [MuscleGroup.Core] = "Корпус",
-        [MuscleGroup.Other] = Unknown
+        MuscleGroup.Chest => AppText.Get("MuscleChest"),
+        MuscleGroup.Back => AppText.Get("MuscleBack"),
+        MuscleGroup.Legs => AppText.Get("MuscleLegs"),
+        MuscleGroup.Shoulders => AppText.Get("MuscleShoulders"),
+        MuscleGroup.Arms => AppText.Get("MuscleArms"),
+        MuscleGroup.Core => AppText.Get("MuscleCore"),
+        _ => Unknown
     };
-
-    public static string ToName(MuscleGroup muscleGroup) =>
-        Names.TryGetValue(muscleGroup, out var name) ? name : Unknown;
 }

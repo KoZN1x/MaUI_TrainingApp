@@ -25,7 +25,7 @@ public sealed partial class WorkoutDetailViewModel : ViewModelBase, INavigationP
     private Guid? _trainingPlanId;
 
     [ObservableProperty]
-    private string _title = "Тренировка";
+    private string _title = AppText.WorkoutDefaultTitle;
 
     [ObservableProperty]
     private string _dayText = string.Empty;
@@ -37,7 +37,7 @@ public sealed partial class WorkoutDetailViewModel : ViewModelBase, INavigationP
     private TagChipKind _statusKind = TagChipKind.Outline;
 
     [ObservableProperty]
-    private string _volumeText = "0 кг";
+    private string _volumeText = Formatting.VolumeText.ToText(0);
 
     [ObservableProperty]
     private string _durationText = "—";
@@ -150,15 +150,15 @@ public sealed partial class WorkoutDetailViewModel : ViewModelBase, INavigationP
         var workingSets = workout.ExerciseSets.SelectMany(x => x.WorkingSets).ToList();
         var completed = workingSets.Count(x => x.IsCompleted);
 
-        Title = workout.TrainingPlanName ?? "Тренировка";
+        Title = workout.TrainingPlanName ?? AppText.WorkoutDefaultTitle;
         DayText = $"{WorkoutDayText.ToText(workout.WorkoutDay)}, {WorkoutDayText.ToWeekday(workout.WorkoutDay)}";
 
-        StatusText = workout.IsCompleted ? "Выполнена" : "Частично";
+        StatusText = workout.IsCompleted ? AppText.WorkoutStatusCompleted : AppText.WorkoutStatusPartial;
         StatusKind = workout.IsCompleted ? TagChipKind.Accent : TagChipKind.Outline;
 
         VolumeText = Formatting.VolumeText.ToText(workout.TotalVolume);
         DurationText = Formatting.DurationText.ToText(workout.Duration);
-        WorkingSetText = $"Подходов: {completed} из {workingSets.Count}";
+        WorkingSetText = AppText.WorkoutSetsProgress(completed, workingSets.Count);
 
         CanRepeat = workout.TrainingPlanId is not null;
     }

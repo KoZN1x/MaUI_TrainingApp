@@ -3,12 +3,13 @@
     x:Class="MauiTrainApp.Views.HistoryPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MauiTrainApp.Localization"
     xmlns:base="clr-namespace:MauiTrainApp.Views.Base"
     xmlns:controls="clr-namespace:MauiTrainApp.Controls"
-    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items"
-    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels"
+    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items;assembly=MauiTrainApp.Presentation"
+    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels;assembly=MauiTrainApp.Presentation"
     x:DataType="viewModels:HistoryViewModel"
-    Title="История">
+    Title="{loc:Tr HistoryTitle}">
 
     <Grid RowDefinitions="Auto,*">
 
@@ -27,15 +28,15 @@
             <Label
                 HorizontalTextAlignment="Center"
                 Style="{StaticResource CardTitle}"
-                Text="Тренировок ещё не было" />
+                Text="{loc:Tr HistoryEmptyTitle}" />
             <Label
                 HorizontalTextAlignment="Center"
                 Style="{StaticResource Muted}"
-                Text="Начните тренировку по плану — она появится здесь" />
+                Text="{loc:Tr HistoryEmptyHint}" />
             <Button
                 Command="{Binding SaveBackupCommand}"
                 Style="{StaticResource GhostButton}"
-                Text="Сохранить копию базы" />
+                Text="{loc:Tr HistoryBackup}" />
         </VerticalStackLayout>
 
         <RefreshView
@@ -55,14 +56,14 @@
                         Padding="17,17,17,0"
                         ColumnDefinitions="*,*,*"
                         ColumnSpacing="{StaticResource Space3}">
-                        <controls:StatTile Caption="Тренировок" Value="{Binding WorkoutCountText}" />
+                        <controls:StatTile Caption="{loc:Tr CommonWorkouts}" Value="{Binding WorkoutCountText}" />
                         <controls:StatTile
                             Grid.Column="1"
-                            Caption="Объём"
+                            Caption="{loc:Tr CommonVolume}"
                             Value="{Binding VolumeText}" />
                         <controls:StatTile
                             Grid.Column="2"
-                            Caption="В среднем"
+                            Caption="{loc:Tr HistoryAverage}"
                             Value="{Binding AverageDurationText}" />
                     </Grid>
                 </CollectionView.Header>
@@ -118,7 +119,7 @@
                         Margin="{StaticResource Space6}"
                         Command="{Binding SaveBackupCommand}"
                         Style="{StaticResource SecondaryButton}"
-                        Text="Сохранить копию базы" />
+                        Text="{loc:Tr HistoryBackup}" />
                 </CollectionView.Footer>
 
             </CollectionView>

@@ -1,3 +1,5 @@
+using MauiTrainApp.Localization;
+
 namespace MauiTrainApp.Formatting;
 
 public static class DurationText
@@ -16,9 +18,13 @@ public static class DurationText
 
         if (hours > 0)
         {
-            return minutes > 0 ? $"{hours} ч {minutes} мин" : $"{hours} ч";
+            return minutes > 0
+                ? AppText.Get("DurationHoursMinutesFormat", hours, minutes)
+                : AppText.Get("DurationHoursFormat", hours);
         }
 
-        return minutes > 0 ? $"{minutes} мин" : $"{value.Seconds} с";
+        return minutes > 0
+            ? AppText.Get("DurationMinutesFormat", minutes)
+            : AppText.Get("DurationSecondsFormat", value.Seconds);
     }
 }

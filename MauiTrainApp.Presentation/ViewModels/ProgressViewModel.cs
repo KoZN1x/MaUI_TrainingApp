@@ -26,7 +26,7 @@ public sealed partial class ProgressViewModel : ViewModelBase
     private string _periodText = string.Empty;
 
     [ObservableProperty]
-    private string _volumeText = "0 кг";
+    private string _volumeText = Formatting.VolumeText.ToText(0);
 
     [ObservableProperty]
     private string _volumeDeltaText = string.Empty;

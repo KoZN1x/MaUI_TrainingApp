@@ -45,7 +45,7 @@ public sealed partial class WorkoutViewModel : ViewModelBase, INavigationParamet
     private bool _isFinished;
 
     [ObservableProperty]
-    private string _title = "Тренировка";
+    private string _title = AppText.WorkoutDefaultTitle;
 
     [ObservableProperty]
     private string _dayText = string.Empty;
@@ -57,10 +57,10 @@ public sealed partial class WorkoutViewModel : ViewModelBase, INavigationParamet
     private string _progressText = string.Empty;
 
     [ObservableProperty]
-    private string _volumeText = "0 кг";
+    private string _volumeText = Formatting.VolumeText.ToText(0);
 
     [ObservableProperty]
-    private string _completeText = "Завершить";
+    private string _completeText = AppText.WorkoutFinish;
 
     [ObservableProperty]
     private double _progress;
@@ -154,7 +154,7 @@ public sealed partial class WorkoutViewModel : ViewModelBase, INavigationParamet
             Exercises.Add(exercise);
         }
 
-        Title = result.Workout.TrainingPlanName ?? "Тренировка";
+        Title = result.Workout.TrainingPlanName ?? AppText.WorkoutDefaultTitle;
         DayText = WorkoutDayText.ToText(result.Workout.WorkoutDay);
         IsLoaded = true;
 
@@ -626,9 +626,9 @@ public sealed partial class WorkoutViewModel : ViewModelBase, INavigationParamet
 
         Progress = workingSets.Count == 0 ? 0 : (double)completed / workingSets.Count;
         IsCompleted = workingSets.Count > 0 && completed == workingSets.Count;
-        ProgressText = $"{completed} / {workingSets.Count} подходов";
+        ProgressText = AppText.WorkoutProgressFormat(completed, workingSets.Count);
         VolumeText = Formatting.VolumeText.ToText(workingSets.Sum(x => x.Volume));
-        CompleteText = $"Завершить ({completed}/{workingSets.Count})";
+        CompleteText = AppText.WorkoutFinishCountedFormat(completed, workingSets.Count);
     }
 
     private void OnClockTicked(object? sender, EventArgs e)

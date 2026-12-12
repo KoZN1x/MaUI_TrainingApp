@@ -63,4 +63,412 @@
   <data name="BackupShareTitle" xml:space="preserve">
     <value>Копия базы тренировок</value>
   </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="SettingsLanguageSection" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="SettingsLanguageSystem" xml:space="preserve">
+    <value>Как в системе</value>
+  </data>
+  <data name="TodaySettings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="ShellToday" xml:space="preserve">
+    <value>Сегодня</value>
+  </data>
+  <data name="ShellPlans" xml:space="preserve">
+    <value>Планы</value>
+  </data>
+  <data name="ShellProgress" xml:space="preserve">
+    <value>Прогресс</value>
+  </data>
+  <data name="ShellHistory" xml:space="preserve">
+    <value>История</value>
+  </data>
+  <data name="CommonEdit" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="ExerciseDetailDescription" xml:space="preserve">
+    <value>Описание</value>
+  </data>
+  <data name="ExerciseDetailNoDescription" xml:space="preserve">
+    <value>Описания пока нет</value>
+  </data>
+  <data name="ExerciseDetailDescriptionPlaceholder" xml:space="preserve">
+    <value>Техника, нюансы, на что обратить внимание</value>
+  </data>
+  <data name="CommonSave" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="CommonCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ExerciseDetailBestSet" xml:space="preserve">
+    <value>Лучший подход</value>
+  </data>
+  <data name="ExerciseDetailEstimatedOneRm" xml:space="preserve">
+    <value>Оценка 1ПМ</value>
+  </data>
+  <data name="ExerciseDetailBestVolume" xml:space="preserve">
+    <value>Лучший объём</value>
+  </data>
+  <data name="CommonWorkouts" xml:space="preserve">
+    <value>Тренировок</value>
+  </data>
+  <data name="ExerciseDetailWorkingWeight" xml:space="preserve">
+    <value>Рабочий вес</value>
+  </data>
+  <data name="ExerciseDetailRecentSets" xml:space="preserve">
+    <value>Последние подходы</value>
+  </data>
+  <data name="ExerciseDetailNeverPerformed" xml:space="preserve">
+    <value>Это упражнение ещё ни разу не выполнялось</value>
+  </data>
+  <data name="ExerciseDetailDelete" xml:space="preserve">
+    <value>Удалить упражнение</value>
+  </data>
+  <data name="ExercisesTitle" xml:space="preserve">
+    <value>Упражнения</value>
+  </data>
+  <data name="ExercisesSearchPlaceholder" xml:space="preserve">
+    <value>Поиск упражнения</value>
+  </data>
+  <data name="ExercisesNothingFound" xml:space="preserve">
+    <value>Ничего не нашлось</value>
+  </data>
+  <data name="ExercisesAddCustom" xml:space="preserve">
+    <value>+ Своё упражнение</value>
+  </data>
+  <data name="ExercisesCustomSection" xml:space="preserve">
+    <value>Своё упражнение</value>
+  </data>
+  <data name="CommonName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="ExercisesMuscleGroup" xml:space="preserve">
+    <value>Группа мышц</value>
+  </data>
+  <data name="ExercisesDescriptionPlaceholder" xml:space="preserve">
+    <value>Описание (необязательно)</value>
+  </data>
+  <data name="ExercisesCreate" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>История</value>
+  </data>
+  <data name="HistoryEmptyTitle" xml:space="preserve">
+    <value>Тренировок ещё не было</value>
+  </data>
+  <data name="HistoryEmptyHint" xml:space="preserve">
+    <value>Начните тренировку по плану — она появится здесь</value>
+  </data>
+  <data name="HistoryBackup" xml:space="preserve">
+    <value>Сохранить копию базы</value>
+  </data>
+  <data name="CommonVolume" xml:space="preserve">
+    <value>Объём</value>
+  </data>
+  <data name="HistoryAverage" xml:space="preserve">
+    <value>В среднем</value>
+  </data>
+  <data name="PlanEditorTitle" xml:space="preserve">
+    <value>План</value>
+  </data>
+  <data name="PlanEditorNamePlaceholder" xml:space="preserve">
+    <value>Например, День ног</value>
+  </data>
+  <data name="PlanEditorWeekdays" xml:space="preserve">
+    <value>Дни недели</value>
+  </data>
+  <data name="PlanEditorAddExercise" xml:space="preserve">
+    <value>+ Добавить</value>
+  </data>
+  <data name="PlanEditorRemoveExercise" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="PlanEditorSets" xml:space="preserve">
+    <value>Подходы</value>
+  </data>
+  <data name="PlanEditorReps" xml:space="preserve">
+    <value>Повторы</value>
+  </data>
+  <data name="PlanEditorWeightKg" xml:space="preserve">
+    <value>Вес, кг</value>
+  </data>
+  <data name="CommonPickExercise" xml:space="preserve">
+    <value>Выберите упражнение</value>
+  </data>
+  <data name="CommonClose" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="PlanEditorDelete" xml:space="preserve">
+    <value>Удалить план</value>
+  </data>
+  <data name="ProgressTitle" xml:space="preserve">
+    <value>Прогресс</value>
+  </data>
+  <data name="ProgressWorkoutsPerWeek" xml:space="preserve">
+    <value>Тренировок в неделю</value>
+  </data>
+  <data name="ProgressSets" xml:space="preserve">
+    <value>Подходов</value>
+  </data>
+  <data name="ProgressRecords" xml:space="preserve">
+    <value>Рекордов</value>
+  </data>
+  <data name="ProgressVolumeByWeek" xml:space="preserve">
+    <value>Объём по неделям</value>
+  </data>
+  <data name="ProgressMuscleDistribution" xml:space="preserve">
+    <value>Распределение по мышцам</value>
+  </data>
+  <data name="ProgressNoSets" xml:space="preserve">
+    <value>За этот период ещё нет закрытых подходов</value>
+  </data>
+  <data name="ProgressExercisesAndRecords" xml:space="preserve">
+    <value>Упражнения и рекорды</value>
+  </data>
+  <data name="TodayTitle" xml:space="preserve">
+    <value>Сегодня</value>
+  </data>
+  <data name="TodayProgressAction" xml:space="preserve">
+    <value>Прогресс</value>
+  </data>
+  <data name="TodayLast30Days" xml:space="preserve">
+    <value>За 30 дней</value>
+  </data>
+  <data name="TodayWeekStreak" xml:space="preserve">
+    <value>Недель подряд</value>
+  </data>
+  <data name="TodayAllHistory" xml:space="preserve">
+    <value>Вся история</value>
+  </data>
+  <data name="TodayRecentWorkouts" xml:space="preserve">
+    <value>Последние тренировки</value>
+  </data>
+  <data name="PlansTitle" xml:space="preserve">
+    <value>Планы</value>
+  </data>
+  <data name="PlansEmptyTitle" xml:space="preserve">
+    <value>Планов пока нет</value>
+  </data>
+  <data name="PlansEmptyHint" xml:space="preserve">
+    <value>План — это набор упражнений с подходами, с которого начинается тренировка</value>
+  </data>
+  <data name="PlansCreate" xml:space="preserve">
+    <value>Создать план</value>
+  </data>
+  <data name="PlansExerciseCatalog" xml:space="preserve">
+    <value>Каталог упражнений</value>
+  </data>
+  <data name="PlansAdd" xml:space="preserve">
+    <value>+ План</value>
+  </data>
+  <data name="PlansHeader" xml:space="preserve">
+    <value>Тренировочные планы</value>
+  </data>
+  <data name="PlansNext" xml:space="preserve">
+    <value>Следующий</value>
+  </data>
+  <data name="PlansStart" xml:space="preserve">
+    <value>Начать</value>
+  </data>
+  <data name="WorkoutDetailRepeat" xml:space="preserve">
+    <value>Повторить эту тренировку</value>
+  </data>
+  <data name="WorkoutDetailDelete" xml:space="preserve">
+    <value>Удалить тренировку</value>
+  </data>
+  <data name="WorkoutKgHeader" xml:space="preserve">
+    <value>кг</value>
+  </data>
+  <data name="WorkoutRepsHeader" xml:space="preserve">
+    <value>повт</value>
+  </data>
+  <data name="WorkoutAddSet" xml:space="preserve">
+    <value>+ Подход</value>
+  </data>
+  <data name="WorkoutCompleteAll" xml:space="preserve">
+    <value>Отметить всё</value>
+  </data>
+  <data name="WorkoutAddExercise" xml:space="preserve">
+    <value>+ Упражнение</value>
+  </data>
+  <data name="WorkoutCancel" xml:space="preserve">
+    <value>Отменить тренировку</value>
+  </data>
+  <data name="PluralExerciseOne" xml:space="preserve">
+    <value>упражнение</value>
+  </data>
+  <data name="PluralExerciseFew" xml:space="preserve">
+    <value>упражнения</value>
+  </data>
+  <data name="PluralExerciseMany" xml:space="preserve">
+    <value>упражнений</value>
+  </data>
+  <data name="PluralWorkingSetOne" xml:space="preserve">
+    <value>подход</value>
+  </data>
+  <data name="PluralWorkingSetFew" xml:space="preserve">
+    <value>подхода</value>
+  </data>
+  <data name="PluralWorkingSetMany" xml:space="preserve">
+    <value>подходов</value>
+  </data>
+  <data name="PluralWorkoutOne" xml:space="preserve">
+    <value>тренировка</value>
+  </data>
+  <data name="PluralWorkoutFew" xml:space="preserve">
+    <value>тренировки</value>
+  </data>
+  <data name="PluralWorkoutMany" xml:space="preserve">
+    <value>тренировок</value>
+  </data>
+  <data name="PercentFormat" xml:space="preserve">
+    <value>{0} %</value>
+  </data>
+  <data name="MonthsGenitive" xml:space="preserve">
+    <value>января,февраля,марта,апреля,мая,июня,июля,августа,сентября,октября,ноября,декабря</value>
+  </data>
+  <data name="MonthsNominative" xml:space="preserve">
+    <value>Январь,Февраль,Март,Апрель,Май,Июнь,Июль,Август,Сентябрь,Октябрь,Ноябрь,Декабрь</value>
+  </data>
+  <data name="WeekdaysShortLower" xml:space="preserve">
+    <value>вс,пн,вт,ср,чт,пт,сб</value>
+  </data>
+  <data name="WeekdaysShort" xml:space="preserve">
+    <value>Вс,Пн,Вт,Ср,Чт,Пт,Сб</value>
+  </data>
+  <data name="WeekdaysAccusative" xml:space="preserve">
+    <value>в воскресенье,в понедельник,во вторник,в среду,в четверг,в пятницу,в субботу</value>
+  </data>
+  <data name="DayMonthFormat" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="UnitKgFormat" xml:space="preserve">
+    <value>{0} кг</value>
+  </data>
+  <data name="UnitTonFormat" xml:space="preserve">
+    <value>{0} т</value>
+  </data>
+  <data name="DurationHoursMinutesFormat" xml:space="preserve">
+    <value>{0} ч {1} мин</value>
+  </data>
+  <data name="DurationHoursFormat" xml:space="preserve">
+    <value>{0} ч</value>
+  </data>
+  <data name="DurationMinutesFormat" xml:space="preserve">
+    <value>{0} мин</value>
+  </data>
+  <data name="DurationSecondsFormat" xml:space="preserve">
+    <value>{0} с</value>
+  </data>
+  <data name="MuscleChest" xml:space="preserve">
+    <value>Грудь</value>
+  </data>
+  <data name="MuscleBack" xml:space="preserve">
+    <value>Спина</value>
+  </data>
+  <data name="MuscleLegs" xml:space="preserve">
+    <value>Ноги</value>
+  </data>
+  <data name="MuscleShoulders" xml:space="preserve">
+    <value>Плечи</value>
+  </data>
+  <data name="MuscleArms" xml:space="preserve">
+    <value>Руки</value>
+  </data>
+  <data name="MuscleCore" xml:space="preserve">
+    <value>Корпус</value>
+  </data>
+  <data name="MuscleOther" xml:space="preserve">
+    <value>Другое</value>
+  </data>
+  <data name="ScheduleNone" xml:space="preserve">
+    <value>Без расписания</value>
+  </data>
+  <data name="PlanEditorScheduleHint" xml:space="preserve">
+    <value>Без расписания — план предлагается по очереди</value>
+  </data>
+  <data name="PlanEditorAddExercisesHint" xml:space="preserve">
+    <value>Добавьте упражнения, чтобы по плану можно было тренироваться</value>
+  </data>
+  <data name="ExerciseDetailInPlans" xml:space="preserve">
+    <value>В планах: {0}</value>
+  </data>
+  <data name="ExerciseDetailNoPlans" xml:space="preserve">
+    <value>Не входит ни в один план</value>
+  </data>
+  <data name="ExercisesFilterAll" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="ExerciseRowBest" xml:space="preserve">
+    <value>Лучший: {0}×{1}</value>
+  </data>
+  <data name="ExerciseRowNotPerformed" xml:space="preserve">
+    <value>Ещё не выполнялось</value>
+  </data>
+  <data name="PlanRowEstimatedMinutes" xml:space="preserve">
+    <value>~{0} мин</value>
+  </data>
+  <data name="WorkoutDefaultTitle" xml:space="preserve">
+    <value>Тренировка</value>
+  </data>
+  <data name="WorkoutStatusCompleted" xml:space="preserve">
+    <value>Выполнена</value>
+  </data>
+  <data name="WorkoutStatusPartial" xml:space="preserve">
+    <value>Частично</value>
+  </data>
+  <data name="WorkoutSetsProgress" xml:space="preserve">
+    <value>Подходов: {0} из {1}</value>
+  </data>
+  <data name="TodayHeroActiveKicker" xml:space="preserve">
+    <value>Тренировка идёт</value>
+  </data>
+  <data name="TodayHeroContinue" xml:space="preserve">
+    <value>Продолжить тренировку</value>
+  </data>
+  <data name="TodayHeroToday" xml:space="preserve">
+    <value>План на сегодня</value>
+  </data>
+  <data name="TodayHeroTomorrow" xml:space="preserve">
+    <value>Завтра по плану</value>
+  </data>
+  <data name="TodayHeroNextInTurn" xml:space="preserve">
+    <value>Следующий по очереди</value>
+  </data>
+  <data name="TodayHeroNextOnDay" xml:space="preserve">
+    <value>Ближайшая тренировка {0}</value>
+  </data>
+  <data name="TodayHeroStart" xml:space="preserve">
+    <value>Начать тренировку</value>
+  </data>
+  <data name="TodayHeroEmptyKicker" xml:space="preserve">
+    <value>Начало</value>
+  </data>
+  <data name="TodayHeroEmptyTitle" xml:space="preserve">
+    <value>Планов пока нет</value>
+  </data>
+  <data name="TodayHeroEmptySubtitle" xml:space="preserve">
+    <value>Создайте план, чтобы начать тренироваться</value>
+  </data>
+  <data name="WorkoutProgressFormat" xml:space="preserve">
+    <value>{0} / {1} подходов</value>
+  </data>
+  <data name="WorkoutFinish" xml:space="preserve">
+    <value>Завершить</value>
+  </data>
+  <data name="WorkoutFinishCountedFormat" xml:space="preserve">
+    <value>Завершить ({0}/{1})</value>
+  </data>
+  <data name="LanguageNameRussian" xml:space="preserve">
+    <value>Русский</value>
+  </data>
+  <data name="LanguageNameEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
 </root>

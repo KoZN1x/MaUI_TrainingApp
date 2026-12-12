@@ -37,6 +37,8 @@ public sealed class ViewModelHarness : IAsyncDisposable
 
     public FixedAppSettings Settings { get; init; } = null!;
 
+    public RecordingLanguageService Languages { get; init; } = null!;
+
     public static async Task<ViewModelHarness> CreateAsync()
     {
         var databasePath = Path.Combine(Path.GetTempPath(), $"mauitrain-{Guid.NewGuid():N}.db");
@@ -46,6 +48,7 @@ public sealed class ViewModelHarness : IAsyncDisposable
         var clock = new ManualWorkoutClock();
         var errors = new RecordingExceptionPresenter();
         var settings = new FixedAppSettings();
+        var languages = new RecordingLanguageService();
 
         var provider = new ServiceCollection()
             .AddInfrastructure(databasePath)
@@ -59,7 +62,9 @@ public sealed class ViewModelHarness : IAsyncDisposable
             .AddSingleton<IDataChangeTracker, DataChangeTracker>()
             .AddSingleton<ViewModelServices>()
             .AddTransient<WorkoutViewModel>()
+            .AddSingleton<ILanguageService>(languages)
             .AddTransient<PlanEditorViewModel>()
+            .AddTransient<SettingsViewModel>()
             .BuildServiceProvider();
 
         await provider.MigrateDatabaseAsync();
@@ -72,6 +77,7 @@ public sealed class ViewModelHarness : IAsyncDisposable
             Clock = clock,
             Errors = errors,
             Settings = settings,
+            Languages = languages,
         };
     }
 

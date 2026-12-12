@@ -5,10 +5,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:base="clr-namespace:MauiTrainApp.Views.Base"
     xmlns:controls="clr-namespace:MauiTrainApp.Controls"
-    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items"
-    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels"
+    xmlns:loc="clr-namespace:MauiTrainApp.Localization"
+    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items;assembly=MauiTrainApp.Presentation"
+    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels;assembly=MauiTrainApp.Presentation"
     x:DataType="viewModels:TodayViewModel"
-    Title="Сегодня">
+    Title="{loc:Tr TodayTitle}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Command="{Binding OpenSettingsCommand}" Text="{loc:Tr TodaySettings}" />
+    </ContentPage.ToolbarItems>
 
     <Grid RowDefinitions="Auto,*">
 
@@ -117,27 +122,27 @@
 
                     <controls:SectionHeader
                         ActionCommand="{Binding OpenProgressCommand}"
-                        ActionText="Прогресс"
-                        Title="За 30 дней" />
+                        ActionText="{loc:Tr TodayProgressAction}"
+                        Title="{loc:Tr TodayLast30Days}" />
 
                     <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource Space3}">
-                        <controls:StatTile Caption="Тренировок" Value="{Binding WorkoutCountText}" />
+                        <controls:StatTile Caption="{loc:Tr CommonWorkouts}" Value="{Binding WorkoutCountText}" />
                         <controls:StatTile
                             Grid.Column="1"
-                            Caption="Объём"
+                            Caption="{loc:Tr CommonVolume}"
                             Delta="{Binding VolumeDeltaText}"
                             Value="{Binding VolumeText}" />
                         <controls:StatTile
                             Grid.Column="2"
-                            Caption="Недель подряд"
+                            Caption="{loc:Tr TodayWeekStreak}"
                             Value="{Binding StreakText}" />
                     </Grid>
 
                     <controls:SectionHeader
                         ActionCommand="{Binding OpenHistoryCommand}"
-                        ActionText="Вся история"
+                        ActionText="{loc:Tr TodayAllHistory}"
                         IsVisible="{Binding HasRecentWorkouts}"
-                        Title="Последние тренировки" />
+                        Title="{loc:Tr TodayRecentWorkouts}" />
 
                     <VerticalStackLayout
                         BindableLayout.ItemsSource="{Binding RecentWorkouts}"

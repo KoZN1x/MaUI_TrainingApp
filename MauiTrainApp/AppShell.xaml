@@ -3,6 +3,7 @@
     x:Class="MauiTrainApp.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MauiTrainApp.Localization"
     xmlns:views="clr-namespace:MauiTrainApp.Views"
     Shell.FlyoutBehavior="Disabled"
     Shell.TabBarBackgroundColor="{StaticResource BackgroundElevated}"
@@ -13,22 +14,22 @@
 
     <TabBar>
         <ShellContent
-            Title="Сегодня"
+            Title="{loc:Tr ShellToday}"
             ContentTemplate="{DataTemplate views:TodayPage}"
             Icon="tab_today.png"
             Route="today" />
         <ShellContent
-            Title="Планы"
+            Title="{loc:Tr ShellPlans}"
             ContentTemplate="{DataTemplate views:TrainingPlansPage}"
             Icon="tab_plans.png"
             Route="plans" />
         <ShellContent
-            Title="Прогресс"
+            Title="{loc:Tr ShellProgress}"
             ContentTemplate="{DataTemplate views:ProgressPage}"
             Icon="tab_progress.png"
             Route="stats" />
         <ShellContent
-            Title="История"
+            Title="{loc:Tr ShellHistory}"
             ContentTemplate="{DataTemplate views:HistoryPage}"
             Icon="tab_history.png"
             Route="history" />

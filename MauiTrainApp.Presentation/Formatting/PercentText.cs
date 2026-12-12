@@ -1,4 +1,5 @@
 using System.Globalization;
+using MauiTrainApp.Localization;
 
 namespace MauiTrainApp.Formatting;
 
@@ -10,9 +11,12 @@ public static class PercentText
 
         return percent switch
         {
-            > 0 => $"+{percent.ToString("0", CultureInfo.CurrentCulture)} %",
-            < 0 => $"−{Math.Abs(percent).ToString("0", CultureInfo.CurrentCulture)} %",
-            _ => "0 %"
+            > 0 => "+" + Format(percent),
+            < 0 => "−" + Format(Math.Abs(percent)),
+            _ => Format(0)
         };
     }
+
+    public static string Format(double percent) =>
+        AppText.Get("PercentFormat", percent.ToString("0", CultureInfo.CurrentCulture));
 }

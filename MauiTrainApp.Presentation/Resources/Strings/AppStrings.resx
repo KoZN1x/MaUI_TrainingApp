@@ -63,4 +63,412 @@
   <data name="BackupShareTitle" xml:space="preserve">
     <value>Workout database copy</value>
   </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsLanguageSection" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="SettingsLanguageSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="TodaySettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="ShellToday" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="ShellPlans" xml:space="preserve">
+    <value>Plans</value>
+  </data>
+  <data name="ShellProgress" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="ShellHistory" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="CommonEdit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="ExerciseDetailDescription" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="ExerciseDetailNoDescription" xml:space="preserve">
+    <value>No description yet</value>
+  </data>
+  <data name="ExerciseDetailDescriptionPlaceholder" xml:space="preserve">
+    <value>Technique, nuances, what to watch for</value>
+  </data>
+  <data name="CommonSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="CommonCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ExerciseDetailBestSet" xml:space="preserve">
+    <value>Best set</value>
+  </data>
+  <data name="ExerciseDetailEstimatedOneRm" xml:space="preserve">
+    <value>Est. 1RM</value>
+  </data>
+  <data name="ExerciseDetailBestVolume" xml:space="preserve">
+    <value>Best volume</value>
+  </data>
+  <data name="CommonWorkouts" xml:space="preserve">
+    <value>Workouts</value>
+  </data>
+  <data name="ExerciseDetailWorkingWeight" xml:space="preserve">
+    <value>Working weight</value>
+  </data>
+  <data name="ExerciseDetailRecentSets" xml:space="preserve">
+    <value>Recent sets</value>
+  </data>
+  <data name="ExerciseDetailNeverPerformed" xml:space="preserve">
+    <value>This exercise has not been performed yet</value>
+  </data>
+  <data name="ExerciseDetailDelete" xml:space="preserve">
+    <value>Delete exercise</value>
+  </data>
+  <data name="ExercisesTitle" xml:space="preserve">
+    <value>Exercises</value>
+  </data>
+  <data name="ExercisesSearchPlaceholder" xml:space="preserve">
+    <value>Search exercises</value>
+  </data>
+  <data name="ExercisesNothingFound" xml:space="preserve">
+    <value>Nothing found</value>
+  </data>
+  <data name="ExercisesAddCustom" xml:space="preserve">
+    <value>+ Custom exercise</value>
+  </data>
+  <data name="ExercisesCustomSection" xml:space="preserve">
+    <value>Custom exercise</value>
+  </data>
+  <data name="CommonName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ExercisesMuscleGroup" xml:space="preserve">
+    <value>Muscle group</value>
+  </data>
+  <data name="ExercisesDescriptionPlaceholder" xml:space="preserve">
+    <value>Description (optional)</value>
+  </data>
+  <data name="ExercisesCreate" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="HistoryTitle" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="HistoryEmptyTitle" xml:space="preserve">
+    <value>No workouts yet</value>
+  </data>
+  <data name="HistoryEmptyHint" xml:space="preserve">
+    <value>Start a workout from a plan — it will appear here</value>
+  </data>
+  <data name="HistoryBackup" xml:space="preserve">
+    <value>Save a database copy</value>
+  </data>
+  <data name="CommonVolume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="HistoryAverage" xml:space="preserve">
+    <value>Average</value>
+  </data>
+  <data name="PlanEditorTitle" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="PlanEditorNamePlaceholder" xml:space="preserve">
+    <value>For example, Leg day</value>
+  </data>
+  <data name="PlanEditorWeekdays" xml:space="preserve">
+    <value>Days of the week</value>
+  </data>
+  <data name="PlanEditorAddExercise" xml:space="preserve">
+    <value>+ Add</value>
+  </data>
+  <data name="PlanEditorRemoveExercise" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="PlanEditorSets" xml:space="preserve">
+    <value>Sets</value>
+  </data>
+  <data name="PlanEditorReps" xml:space="preserve">
+    <value>Reps</value>
+  </data>
+  <data name="PlanEditorWeightKg" xml:space="preserve">
+    <value>Weight, kg</value>
+  </data>
+  <data name="CommonPickExercise" xml:space="preserve">
+    <value>Choose an exercise</value>
+  </data>
+  <data name="CommonClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="PlanEditorDelete" xml:space="preserve">
+    <value>Delete plan</value>
+  </data>
+  <data name="ProgressTitle" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="ProgressWorkoutsPerWeek" xml:space="preserve">
+    <value>Workouts per week</value>
+  </data>
+  <data name="ProgressSets" xml:space="preserve">
+    <value>Sets</value>
+  </data>
+  <data name="ProgressRecords" xml:space="preserve">
+    <value>Records</value>
+  </data>
+  <data name="ProgressVolumeByWeek" xml:space="preserve">
+    <value>Volume by week</value>
+  </data>
+  <data name="ProgressMuscleDistribution" xml:space="preserve">
+    <value>Distribution by muscle</value>
+  </data>
+  <data name="ProgressNoSets" xml:space="preserve">
+    <value>No completed sets in this period yet</value>
+  </data>
+  <data name="ProgressExercisesAndRecords" xml:space="preserve">
+    <value>Exercises and records</value>
+  </data>
+  <data name="TodayTitle" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="TodayProgressAction" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="TodayLast30Days" xml:space="preserve">
+    <value>Last 30 days</value>
+  </data>
+  <data name="TodayWeekStreak" xml:space="preserve">
+    <value>Weeks in a row</value>
+  </data>
+  <data name="TodayAllHistory" xml:space="preserve">
+    <value>All history</value>
+  </data>
+  <data name="TodayRecentWorkouts" xml:space="preserve">
+    <value>Recent workouts</value>
+  </data>
+  <data name="PlansTitle" xml:space="preserve">
+    <value>Plans</value>
+  </data>
+  <data name="PlansEmptyTitle" xml:space="preserve">
+    <value>No plans yet</value>
+  </data>
+  <data name="PlansEmptyHint" xml:space="preserve">
+    <value>A plan is a set of exercises with sets that a workout starts from</value>
+  </data>
+  <data name="PlansCreate" xml:space="preserve">
+    <value>Create a plan</value>
+  </data>
+  <data name="PlansExerciseCatalog" xml:space="preserve">
+    <value>Exercise catalog</value>
+  </data>
+  <data name="PlansAdd" xml:space="preserve">
+    <value>+ Plan</value>
+  </data>
+  <data name="PlansHeader" xml:space="preserve">
+    <value>Training plans</value>
+  </data>
+  <data name="PlansNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="PlansStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="WorkoutDetailRepeat" xml:space="preserve">
+    <value>Repeat this workout</value>
+  </data>
+  <data name="WorkoutDetailDelete" xml:space="preserve">
+    <value>Delete workout</value>
+  </data>
+  <data name="WorkoutKgHeader" xml:space="preserve">
+    <value>kg</value>
+  </data>
+  <data name="WorkoutRepsHeader" xml:space="preserve">
+    <value>reps</value>
+  </data>
+  <data name="WorkoutAddSet" xml:space="preserve">
+    <value>+ Set</value>
+  </data>
+  <data name="WorkoutCompleteAll" xml:space="preserve">
+    <value>Mark all done</value>
+  </data>
+  <data name="WorkoutAddExercise" xml:space="preserve">
+    <value>+ Exercise</value>
+  </data>
+  <data name="WorkoutCancel" xml:space="preserve">
+    <value>Cancel workout</value>
+  </data>
+  <data name="PluralExerciseOne" xml:space="preserve">
+    <value>exercise</value>
+  </data>
+  <data name="PluralExerciseFew" xml:space="preserve">
+    <value>exercises</value>
+  </data>
+  <data name="PluralExerciseMany" xml:space="preserve">
+    <value>exercises</value>
+  </data>
+  <data name="PluralWorkingSetOne" xml:space="preserve">
+    <value>set</value>
+  </data>
+  <data name="PluralWorkingSetFew" xml:space="preserve">
+    <value>sets</value>
+  </data>
+  <data name="PluralWorkingSetMany" xml:space="preserve">
+    <value>sets</value>
+  </data>
+  <data name="PluralWorkoutOne" xml:space="preserve">
+    <value>workout</value>
+  </data>
+  <data name="PluralWorkoutFew" xml:space="preserve">
+    <value>workouts</value>
+  </data>
+  <data name="PluralWorkoutMany" xml:space="preserve">
+    <value>workouts</value>
+  </data>
+  <data name="PercentFormat" xml:space="preserve">
+    <value>{0}%</value>
+  </data>
+  <data name="MonthsGenitive" xml:space="preserve">
+    <value>January,February,March,April,May,June,July,August,September,October,November,December</value>
+  </data>
+  <data name="MonthsNominative" xml:space="preserve">
+    <value>January,February,March,April,May,June,July,August,September,October,November,December</value>
+  </data>
+  <data name="WeekdaysShortLower" xml:space="preserve">
+    <value>Sun,Mon,Tue,Wed,Thu,Fri,Sat</value>
+  </data>
+  <data name="WeekdaysShort" xml:space="preserve">
+    <value>Sun,Mon,Tue,Wed,Thu,Fri,Sat</value>
+  </data>
+  <data name="WeekdaysAccusative" xml:space="preserve">
+    <value>on Sunday,on Monday,on Tuesday,on Wednesday,on Thursday,on Friday,on Saturday</value>
+  </data>
+  <data name="DayMonthFormat" xml:space="preserve">
+    <value>{1} {0}</value>
+  </data>
+  <data name="UnitKgFormat" xml:space="preserve">
+    <value>{0} kg</value>
+  </data>
+  <data name="UnitTonFormat" xml:space="preserve">
+    <value>{0} t</value>
+  </data>
+  <data name="DurationHoursMinutesFormat" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="DurationHoursFormat" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="DurationMinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="DurationSecondsFormat" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="MuscleChest" xml:space="preserve">
+    <value>Chest</value>
+  </data>
+  <data name="MuscleBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="MuscleLegs" xml:space="preserve">
+    <value>Legs</value>
+  </data>
+  <data name="MuscleShoulders" xml:space="preserve">
+    <value>Shoulders</value>
+  </data>
+  <data name="MuscleArms" xml:space="preserve">
+    <value>Arms</value>
+  </data>
+  <data name="MuscleCore" xml:space="preserve">
+    <value>Core</value>
+  </data>
+  <data name="MuscleOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="ScheduleNone" xml:space="preserve">
+    <value>No schedule</value>
+  </data>
+  <data name="PlanEditorScheduleHint" xml:space="preserve">
+    <value>No schedule — the plan is suggested in turn</value>
+  </data>
+  <data name="PlanEditorAddExercisesHint" xml:space="preserve">
+    <value>Add exercises so you can train with the plan</value>
+  </data>
+  <data name="ExerciseDetailInPlans" xml:space="preserve">
+    <value>In plans: {0}</value>
+  </data>
+  <data name="ExerciseDetailNoPlans" xml:space="preserve">
+    <value>Not part of any plan</value>
+  </data>
+  <data name="ExercisesFilterAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="ExerciseRowBest" xml:space="preserve">
+    <value>Best: {0}×{1}</value>
+  </data>
+  <data name="ExerciseRowNotPerformed" xml:space="preserve">
+    <value>Not performed yet</value>
+  </data>
+  <data name="PlanRowEstimatedMinutes" xml:space="preserve">
+    <value>~{0} min</value>
+  </data>
+  <data name="WorkoutDefaultTitle" xml:space="preserve">
+    <value>Workout</value>
+  </data>
+  <data name="WorkoutStatusCompleted" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="WorkoutStatusPartial" xml:space="preserve">
+    <value>Partial</value>
+  </data>
+  <data name="WorkoutSetsProgress" xml:space="preserve">
+    <value>Sets: {0} of {1}</value>
+  </data>
+  <data name="TodayHeroActiveKicker" xml:space="preserve">
+    <value>Workout in progress</value>
+  </data>
+  <data name="TodayHeroContinue" xml:space="preserve">
+    <value>Continue workout</value>
+  </data>
+  <data name="TodayHeroToday" xml:space="preserve">
+    <value>Plan for today</value>
+  </data>
+  <data name="TodayHeroTomorrow" xml:space="preserve">
+    <value>Tomorrow's plan</value>
+  </data>
+  <data name="TodayHeroNextInTurn" xml:space="preserve">
+    <value>Next in turn</value>
+  </data>
+  <data name="TodayHeroNextOnDay" xml:space="preserve">
+    <value>Next workout {0}</value>
+  </data>
+  <data name="TodayHeroStart" xml:space="preserve">
+    <value>Start workout</value>
+  </data>
+  <data name="TodayHeroEmptyKicker" xml:space="preserve">
+    <value>Getting started</value>
+  </data>
+  <data name="TodayHeroEmptyTitle" xml:space="preserve">
+    <value>No plans yet</value>
+  </data>
+  <data name="TodayHeroEmptySubtitle" xml:space="preserve">
+    <value>Create a plan to start training</value>
+  </data>
+  <data name="WorkoutProgressFormat" xml:space="preserve">
+    <value>{0} / {1} sets</value>
+  </data>
+  <data name="WorkoutFinish" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="WorkoutFinishCountedFormat" xml:space="preserve">
+    <value>Finish ({0}/{1})</value>
+  </data>
+  <data name="LanguageNameRussian" xml:space="preserve">
+    <value>Русский</value>
+  </data>
+  <data name="LanguageNameEnglish" xml:space="preserve">
+    <value>English</value>
+  </data>
 </root>

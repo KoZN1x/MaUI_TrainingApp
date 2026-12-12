@@ -1,4 +1,5 @@
 using MauiTrainApp.Domain.ValueObjects;
+using MauiTrainApp.Localization;
 
 namespace MauiTrainApp.Formatting;
 
@@ -15,22 +16,14 @@ public static class WeekDays
         DayOfWeek.Sunday
     ];
 
-    private static readonly string[] Short = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+    public static string ToShort(DayOfWeek day) => AppText.GetList("WeekdaysShort")[(int)day];
 
-    private static readonly string[] Accusative =
-    [
-        "в воскресенье", "в понедельник", "во вторник", "в среду",
-        "в четверг", "в пятницу", "в субботу"
-    ];
-
-    public static string ToShort(DayOfWeek day) => Short[(int)day];
-
-    public static string ToAccusative(DayOfWeek day) => Accusative[(int)day];
+    public static string ToAccusative(DayOfWeek day) => AppText.GetList("WeekdaysAccusative")[(int)day];
 
     public static string Describe(WeekSchedule schedule)
     {
         return schedule.IsEmpty
-            ? "Без расписания"
+            ? AppText.Get("ScheduleNone")
             : string.Join(" · ", schedule.Days.Select(ToShort));
     }
 }

@@ -24,6 +24,8 @@ public sealed class RecordingNavigator : INavigator
 
     public Task GoToProgressAsync() => Record("Progress");
 
+    public Task GoToSettingsAsync() => Record("Settings");
+
     public Task GoBackAsync() => Record("Back");
 
     private Task Record(string call)

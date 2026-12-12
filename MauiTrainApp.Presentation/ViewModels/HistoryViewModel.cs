@@ -21,7 +21,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
     private string _workoutCountText = "0";
 
     [ObservableProperty]
-    private string _volumeText = "0 кг";
+    private string _volumeText = Formatting.VolumeText.ToText(0);
 
     [ObservableProperty]
     private string _averageDurationText = "—";
@@ -105,7 +105,7 @@ public sealed partial class HistoryViewModel : ViewModelBase
 
             result.Add(new WorkoutMonthViewModel(
                 WorkoutDayText.ToMonthText(month.Key),
-                $"{RussianPlural.Workouts(rows.Count)} · {Formatting.VolumeText.ToText(month.Sum(x => x.TotalVolume))}",
+                $"{Plural.Workouts(rows.Count)} · {Formatting.VolumeText.ToText(month.Sum(x => x.TotalVolume))}",
                 rows));
         }
 

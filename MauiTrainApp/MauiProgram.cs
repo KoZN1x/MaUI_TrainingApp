@@ -1,4 +1,3 @@
-using System.Globalization;
 using MauiTrainApp.Application.DI;
 using MauiTrainApp.Controls;
 using MauiTrainApp.Core.ExceptionHandler;
@@ -17,9 +16,8 @@ public static class MauiProgram
 
     public static MauiApp CreateMauiApp()
     {
-        // The XAML is Russian-only for now: messages must match it whatever the device language is.
-        // A language setting later replaces this argument with the stored choice (or the device culture).
-        AppCulture.Apply(CultureInfo.GetCultureInfo("ru-RU"));
+        // The stored language is applied by App; remember the device culture before it is overridden.
+        AppCulture.CaptureDevice();
 
         var builder = MauiApp.CreateBuilder();
         builder

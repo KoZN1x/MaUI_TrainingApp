@@ -25,6 +25,7 @@ public static class DependencyInjection
                 .AddSingleton<IDialogService, DialogService>()
                 .AddSingleton<IAppSettings, AppSettings>()
                 .AddSingleton<IBackupService, BackupService>()
+                .AddSingleton<ILanguageService, LanguageService>()
                 .AddSingleton<IDataChangeTracker, DataChangeTracker>()
                 .AddSingleton<ViewModelServices>()
                 .AddTransient<IWorkoutClock, WorkoutClock>()
@@ -43,7 +44,8 @@ public static class DependencyInjection
                 .AddTransient<HistoryViewModel>()
                 .AddTransient<WorkoutDetailViewModel>()
                 .AddTransient<ExercisesViewModel>()
-                .AddTransient<PlanEditorViewModel>();
+                .AddTransient<PlanEditorViewModel>()
+                .AddTransient<SettingsViewModel>();
         }
 
         private IServiceCollection AddPages()
@@ -57,7 +59,8 @@ public static class DependencyInjection
                 .AddTransient<ProgressPage>()
                 .AddTransient<PlanEditorPage>()
                 .AddTransient<ExercisesPage>()
-                .AddTransient<ExerciseDetailPage>();
+                .AddTransient<ExerciseDetailPage>()
+                .AddTransient<SettingsPage>();
         }
     }
 }

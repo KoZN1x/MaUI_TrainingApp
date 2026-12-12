@@ -9,6 +9,7 @@ using MauiTrainApp.Application.CQRS.Queries.GetWorkouts;
 using MauiTrainApp.Domain.Extensions;
 using MauiTrainApp.Domain.ReadModels;
 using MauiTrainApp.Formatting;
+using MauiTrainApp.Localization;
 using MauiTrainApp.Navigation.Interfaces;
 using MauiTrainApp.Startup;
 using MauiTrainApp.ViewModels.Base;
@@ -47,7 +48,7 @@ public sealed partial class TodayViewModel : ViewModelBase
     private string _workoutCountText = "0";
 
     [ObservableProperty]
-    private string _volumeText = "0 кг";
+    private string _volumeText = Formatting.VolumeText.ToText(0);
 
     [ObservableProperty]
     private string _volumeDeltaText = string.Empty;
@@ -157,6 +158,12 @@ public sealed partial class TodayViewModel : ViewModelBase
         return _navigator.GoToHistoryAsync();
     }
 
+    [RelayCommand]
+    private Task OpenSettingsAsync()
+    {
+        return _navigator.GoToSettingsAsync();
+    }
+
     private void ApplyHero(
         WorkoutListItemReadModel? active,
         TrainingPlanListItemReadModel? next,
@@ -168,10 +175,10 @@ public sealed partial class TodayViewModel : ViewModelBase
 
         if (active is not null)
         {
-            HeroKicker = "Тренировка идёт";
-            HeroTitle = active.TrainingPlanName ?? "Тренировка";
-            HeroSubtitle = $"Подходов: {active.CompletedWorkingSetCount} из {active.TotalWorkingSetCount}";
-            HeroActionText = "Продолжить тренировку";
+            HeroKicker = AppText.TodayHeroActiveKicker;
+            HeroTitle = active.TrainingPlanName ?? AppText.WorkoutDefaultTitle;
+            HeroSubtitle = AppText.WorkoutSetsProgress(active.CompletedWorkingSetCount, active.TotalWorkingSetCount);
+            HeroActionText = AppText.TodayHeroContinue;
 
             return;
         }
@@ -180,23 +187,23 @@ public sealed partial class TodayViewModel : ViewModelBase
         {
             HeroKicker = daysUntil switch
             {
-                0 => "План на сегодня",
-                1 => "Завтра по плану",
-                null => "Следующий по очереди",
-                _ => $"Ближайшая тренировка {WeekDays.ToAccusative(today.AddDays(daysUntil.Value).DayOfWeek)}"
+                0 => AppText.TodayHeroToday,
+                1 => AppText.TodayHeroTomorrow,
+                null => AppText.TodayHeroNextInTurn,
+                _ => AppText.TodayHeroNextOnDay(WeekDays.ToAccusative(today.AddDays(daysUntil.Value).DayOfWeek))
             };
 
             HeroTitle = next.Name;
-            HeroSubtitle = RussianPlural.Exercises(next.ExerciseSetCount);
-            HeroActionText = "Начать тренировку";
+            HeroSubtitle = Plural.Exercises(next.ExerciseSetCount);
+            HeroActionText = AppText.TodayHeroStart;
 
             return;
         }
 
-        HeroKicker = "Начало";
-        HeroTitle = "Планов пока нет";
-        HeroSubtitle = "Создайте план, чтобы начать тренироваться";
-        HeroActionText = "Создать план";
+        HeroKicker = AppText.TodayHeroEmptyKicker;
+        HeroTitle = AppText.TodayHeroEmptyTitle;
+        HeroSubtitle = AppText.TodayHeroEmptySubtitle;
+        HeroActionText = AppText.PlansCreate;
     }
 
     private void ApplyWeek(DateOnly today, IReadOnlyCollection<WorkoutListItemReadModel> workouts)

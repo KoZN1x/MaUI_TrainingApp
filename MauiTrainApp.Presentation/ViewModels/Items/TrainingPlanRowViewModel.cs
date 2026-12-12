@@ -1,5 +1,6 @@
 using MauiTrainApp.Domain.ReadModels;
 using MauiTrainApp.Formatting;
+using MauiTrainApp.Localization;
 
 namespace MauiTrainApp.ViewModels.Items;
 
@@ -21,9 +22,9 @@ public sealed record TrainingPlanRowViewModel(
         var workingSetCount = trainingPlan.ExerciseSets.Sum(x => x.WorkingSets.Count);
 
         var summary = string.Join(" · ",
-            RussianPlural.Exercises(trainingPlan.ExerciseSets.Count),
-            RussianPlural.WorkingSets(workingSetCount),
-            $"~{EstimateMinutes(workingSetCount)} мин");
+            Plural.Exercises(trainingPlan.ExerciseSets.Count),
+            Plural.WorkingSets(workingSetCount),
+            AppText.PlanRowEstimatedMinutes(EstimateMinutes(workingSetCount)));
 
         return new TrainingPlanRowViewModel(
             trainingPlan.Id,

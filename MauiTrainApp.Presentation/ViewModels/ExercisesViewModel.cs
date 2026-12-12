@@ -4,6 +4,7 @@ using MauiTrainApp.Application.CQRS.Commands.CreateExercise;
 using MauiTrainApp.Application.CQRS.Queries.GetExercises;
 using MauiTrainApp.Domain.Enums;
 using MauiTrainApp.Formatting;
+using MauiTrainApp.Localization;
 using MauiTrainApp.Navigation.Interfaces;
 using MauiTrainApp.Startup;
 using MauiTrainApp.ViewModels.Base;
@@ -59,7 +60,7 @@ public sealed partial class ExercisesViewModel : ViewModelBase
         _startup = startup;
         _navigator = navigator;
 
-        Filters = [new MuscleFilterViewModel("Все", null)];
+        Filters = [new MuscleFilterViewModel(AppText.ExercisesFilterAll, null)];
 
         foreach (var muscleGroup in FilterGroups)
         {

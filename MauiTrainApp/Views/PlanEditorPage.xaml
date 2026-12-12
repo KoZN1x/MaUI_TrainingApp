@@ -3,12 +3,13 @@
     x:Class="MauiTrainApp.Views.PlanEditorPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MauiTrainApp.Localization"
     xmlns:base="clr-namespace:MauiTrainApp.Views.Base"
     xmlns:controls="clr-namespace:MauiTrainApp.Controls"
-    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items"
-    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels"
+    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items;assembly=MauiTrainApp.Presentation"
+    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels;assembly=MauiTrainApp.Presentation"
     x:DataType="viewModels:PlanEditorViewModel"
-    Title="План">
+    Title="{loc:Tr PlanEditorTitle}">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
@@ -22,13 +23,13 @@
             <VerticalStackLayout Padding="{StaticResource Space6}" Spacing="{StaticResource Space6}">
 
                 <VerticalStackLayout Spacing="{StaticResource Space3}">
-                    <Label Style="{StaticResource SectionCaption}" Text="Название" />
-                    <Entry Placeholder="Например, День ног" Text="{Binding Name}" />
+                    <Label Style="{StaticResource SectionCaption}" Text="{loc:Tr CommonName}" />
+                    <Entry Placeholder="{loc:Tr PlanEditorNamePlaceholder}" Text="{Binding Name}" />
                     <Label Style="{StaticResource Muted}" Text="{Binding SummaryText}" />
                 </VerticalStackLayout>
 
                 <VerticalStackLayout Spacing="{StaticResource Space3}">
-                    <Label Style="{StaticResource SectionCaption}" Text="Дни недели" />
+                    <Label Style="{StaticResource SectionCaption}" Text="{loc:Tr PlanEditorWeekdays}" />
                     <HorizontalStackLayout
                         BindableLayout.ItemsSource="{Binding Schedule}"
                         Spacing="{StaticResource Space2}">
@@ -47,8 +48,8 @@
 
                 <controls:SectionHeader
                     ActionCommand="{Binding StartPickingCommand}"
-                    ActionText="+ Добавить"
-                    Title="Упражнения" />
+                    ActionText="{loc:Tr PlanEditorAddExercise}"
+                    Title="{loc:Tr ExercisesTitle}" />
 
                 <VerticalStackLayout
                     BindableLayout.ItemsSource="{Binding Exercises}"
@@ -92,14 +93,14 @@
                                             Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:PlanEditorViewModel}}, Path=RemoveExerciseCommand}"
                                             CommandParameter="{Binding .}"
                                             Style="{StaticResource GhostButton}"
-                                            Text="Убрать" />
+                                            Text="{loc:Tr PlanEditorRemoveExercise}" />
                                     </Grid>
 
                                     <Grid ColumnDefinitions="Auto,Auto,72,Auto,*" ColumnSpacing="{StaticResource Space2}">
                                         <Label
                                             Grid.Column="0"
                                             Style="{StaticResource Muted}"
-                                            Text="Подходы"
+                                            Text="{loc:Tr PlanEditorSets}"
                                             VerticalOptions="Center"
                                             WidthRequest="66" />
                                         <Button
@@ -126,7 +127,7 @@
                                         <Label
                                             Grid.Column="0"
                                             Style="{StaticResource Muted}"
-                                            Text="Повторы"
+                                            Text="{loc:Tr PlanEditorReps}"
                                             VerticalOptions="Center"
                                             WidthRequest="66" />
                                         <Button
@@ -153,7 +154,7 @@
                                         <Label
                                             Grid.Column="0"
                                             Style="{StaticResource Muted}"
-                                            Text="Вес, кг"
+                                            Text="{loc:Tr PlanEditorWeightKg}"
                                             VerticalOptions="Center"
                                             WidthRequest="66" />
                                         <Button
@@ -186,12 +187,12 @@
                     <VerticalStackLayout Spacing="{StaticResource Space3}">
 
                         <Grid ColumnDefinitions="*,Auto">
-                            <Label Style="{StaticResource SectionCaption}" Text="Выберите упражнение" />
+                            <Label Style="{StaticResource SectionCaption}" Text="{loc:Tr CommonPickExercise}" />
                             <Button
                                 Grid.Column="1"
                                 Command="{Binding CancelPickingCommand}"
                                 Style="{StaticResource GhostButton}"
-                                Text="Закрыть" />
+                                Text="{loc:Tr CommonClose}" />
                         </Grid>
 
                         <VerticalStackLayout
@@ -236,7 +237,7 @@
                 Command="{Binding DeleteCommand}"
                 IsVisible="{Binding IsExisting}"
                 Style="{StaticResource GhostButton}"
-                Text="Удалить план" />
+                Text="{loc:Tr PlanEditorDelete}" />
         </VerticalStackLayout>
 
     </Grid>

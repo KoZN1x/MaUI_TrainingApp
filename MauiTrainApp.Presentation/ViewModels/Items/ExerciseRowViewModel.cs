@@ -1,6 +1,7 @@
 using MauiTrainApp.Domain.Enums;
 using MauiTrainApp.Domain.ReadModels;
 using MauiTrainApp.Formatting;
+using MauiTrainApp.Localization;
 
 namespace MauiTrainApp.ViewModels.Items;
 
@@ -20,6 +21,6 @@ public sealed record ExerciseRowViewModel(
             exercise.Name,
             MuscleGroupText.ToName(exercise.MuscleGroup),
             exercise.MuscleGroup,
-            exercise.HasResult ? $"Лучший: {exercise.BestWeightReps}×{weight}" : "Ещё не выполнялось");
+            exercise.HasResult ? AppText.ExerciseRowBest(exercise.BestWeightReps, weight) : AppText.ExerciseRowNotPerformed);
     }
 }

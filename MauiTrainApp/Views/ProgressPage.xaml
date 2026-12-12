@@ -3,12 +3,13 @@
     x:Class="MauiTrainApp.Views.ProgressPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MauiTrainApp.Localization"
     xmlns:base="clr-namespace:MauiTrainApp.Views.Base"
     xmlns:controls="clr-namespace:MauiTrainApp.Controls"
-    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items"
-    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels"
+    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items;assembly=MauiTrainApp.Presentation"
+    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels;assembly=MauiTrainApp.Presentation"
     x:DataType="viewModels:ProgressViewModel"
-    Title="Прогресс">
+    Title="{loc:Tr ProgressTitle}">
 
     <Grid RowDefinitions="Auto,*">
 
@@ -34,36 +35,36 @@
                         RowDefinitions="Auto,Auto"
                         RowSpacing="{StaticResource Space3}">
                         <controls:StatTile
-                            Caption="Объём"
+                            Caption="{loc:Tr CommonVolume}"
                             Delta="{Binding VolumeDeltaText}"
                             Value="{Binding VolumeText}" />
                         <controls:StatTile
                             Grid.Column="1"
-                            Caption="Тренировок в неделю"
+                            Caption="{loc:Tr ProgressWorkoutsPerWeek}"
                             Value="{Binding WorkoutsPerWeekText}" />
                         <controls:StatTile
                             Grid.Row="1"
-                            Caption="Подходов"
+                            Caption="{loc:Tr ProgressSets}"
                             Value="{Binding WorkingSetCountText}" />
                         <controls:StatTile
                             Grid.Row="1"
                             Grid.Column="1"
-                            Caption="Рекордов"
+                            Caption="{loc:Tr ProgressRecords}"
                             Value="{Binding RecordCountText}" />
                     </Grid>
 
-                    <controls:SectionHeader Title="Объём по неделям" />
+                    <controls:SectionHeader Title="{loc:Tr ProgressVolumeByWeek}" />
 
                     <Border Style="{StaticResource Card}">
                         <controls:BarChartView ChartHeight="110" ItemsSource="{Binding WeeklyVolume}" />
                     </Border>
 
-                    <controls:SectionHeader Title="Распределение по мышцам" />
+                    <controls:SectionHeader Title="{loc:Tr ProgressMuscleDistribution}" />
 
                     <Border IsVisible="{Binding HasData, Converter={StaticResource InvertedBool}}" Style="{StaticResource Card}">
                         <Label
                             Style="{StaticResource Muted}"
-                            Text="За этот период ещё нет закрытых подходов" />
+                            Text="{loc:Tr ProgressNoSets}" />
                     </Border>
 
                     <VerticalStackLayout
@@ -89,7 +90,7 @@
                     <Button
                         Command="{Binding OpenExercisesCommand}"
                         Style="{StaticResource SecondaryButton}"
-                        Text="Упражнения и рекорды" />
+                        Text="{loc:Tr ProgressExercisesAndRecords}" />
 
                 </VerticalStackLayout>
             </ScrollView>

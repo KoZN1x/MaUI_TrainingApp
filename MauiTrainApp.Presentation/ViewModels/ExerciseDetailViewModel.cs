@@ -110,8 +110,8 @@ public sealed partial class ExerciseDetailViewModel : ViewModelBase, INavigation
 
             HasPlans = progress.TrainingPlanNames.Count > 0;
             PlansText = HasPlans
-                ? $"В планах: {string.Join(", ", progress.TrainingPlanNames)}"
-                : "Не входит ни в один план";
+                ? AppText.ExerciseDetailInPlans(string.Join(", ", progress.TrainingPlanNames))
+                : AppText.ExerciseDetailNoPlans;
 
             Description = progress.Description ?? string.Empty;
             DescriptionDraft = Description;
@@ -188,7 +188,7 @@ public sealed partial class ExerciseDetailViewModel : ViewModelBase, INavigation
         }
 
         BestSetText = $"{progress.BestWeightReps}×{WeightText.Format(progress.BestWeight)}";
-        OneRepMaxText = $"{WeightText.Format(progress.EstimatedOneRepMax)} кг";
+        OneRepMaxText = AppText.UnitKgFormat(WeightText.Format(progress.EstimatedOneRepMax));
         BestVolumeText = VolumeText.ToText(progress.BestVolume);
     }
 

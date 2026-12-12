@@ -51,7 +51,7 @@ public sealed partial class PlanEditorViewModel : ViewModelBase, INavigationPara
     private string _scheduleText = string.Empty;
 
     [ObservableProperty]
-    private string _saveText = "Создать план";
+    private string _saveText = AppText.PlansCreate;
 
     [ObservableProperty]
     private bool _isExisting;
@@ -103,7 +103,7 @@ public sealed partial class PlanEditorViewModel : ViewModelBase, INavigationPara
                 .Select(ExerciseRowViewModel.From)];
 
             IsExisting = _trainingPlanId is not null;
-            SaveText = IsExisting ? "Сохранить" : "Создать план";
+            SaveText = IsExisting ? AppText.CommonSave : AppText.PlansCreate;
 
             Exercises.Clear();
 
@@ -494,7 +494,7 @@ public sealed partial class PlanEditorViewModel : ViewModelBase, INavigationPara
     {
         ScheduleText = Schedule.Any(x => x.IsSelected)
             ? WeekDays.Describe(WeekSchedule.From(SelectedDays()))
-            : "Без расписания — план предлагается по очереди";
+            : AppText.PlanEditorScheduleHint;
     }
 
     private IReadOnlyCollection<DayOfWeek> SelectedDays() =>
@@ -507,8 +507,8 @@ public sealed partial class PlanEditorViewModel : ViewModelBase, INavigationPara
         IsEmpty = Exercises.Count == 0;
 
         SummaryText = IsEmpty
-            ? "Добавьте упражнения, чтобы по плану можно было тренироваться"
-            : $"{RussianPlural.Exercises(Exercises.Count)} · {RussianPlural.WorkingSets(Exercises.Sum(x => x.Sets))}";
+            ? AppText.PlanEditorAddExercisesHint
+            : $"{Plural.Exercises(Exercises.Count)} · {Plural.WorkingSets(Exercises.Sum(x => x.Sets))}";
     }
 
     private static PlannedExerciseSet ToPlanned(PlannedExerciseViewModel exercise) =>

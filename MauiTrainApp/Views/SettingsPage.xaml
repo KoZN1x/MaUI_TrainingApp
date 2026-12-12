@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<base:ContentPageBase
+    x:Class="MauiTrainApp.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:base="clr-namespace:MauiTrainApp.Views.Base"
+    xmlns:controls="clr-namespace:MauiTrainApp.Controls"
+    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items;assembly=MauiTrainApp.Presentation"
+    xmlns:loc="clr-namespace:MauiTrainApp.Localization"
+    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels;assembly=MauiTrainApp.Presentation"
+    x:DataType="viewModels:SettingsViewModel"
+    Title="{loc:Tr SettingsTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource Space6}" Spacing="{StaticResource Space4}">
+
+            <controls:SectionHeader Title="{loc:Tr SettingsLanguageSection}" />
+
+            <VerticalStackLayout
+                BindableLayout.ItemsSource="{Binding Languages}"
+                Spacing="{StaticResource Space3}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="items:LanguageOptionViewModel">
+                        <Border Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:SettingsViewModel}}, Path=SelectLanguageCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space3}">
+                                <Label
+                                    Style="{StaticResource CardTitle}"
+                                    Text="{Binding Title}"
+                                    VerticalOptions="Center" />
+                                <controls:TagChip
+                                    Grid.Column="1"
+                                    IsVisible="{Binding IsSelected}"
+                                    Kind="Accent"
+                                    Text="✓"
+                                    VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</base:ContentPageBase>

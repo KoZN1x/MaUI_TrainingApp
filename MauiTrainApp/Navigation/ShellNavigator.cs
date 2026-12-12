@@ -28,6 +28,8 @@ internal sealed class ShellNavigator : INavigator
 
     public Task GoToProgressAsync() => GoToAsync(AppRoutes.Tab(AppRoutes.Progress));
 
+    public Task GoToSettingsAsync() => GoToAsync(AppRoutes.Settings);
+
     public Task GoBackAsync() => GoToAsync("..");
 
     private static Task GoToAsync(string route)

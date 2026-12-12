@@ -15,8 +15,8 @@ public sealed record MuscleShareViewModel(
 
         return new MuscleShareViewModel(
             MuscleGroupText.ToName(muscle.MuscleGroup),
-            $"{Formatting.VolumeText.ToText(muscle.Volume)} · {RussianPlural.WorkingSets(muscle.WorkingSetCount)}",
-            $"{Math.Round(share * 100)} %",
+            $"{Formatting.VolumeText.ToText(muscle.Volume)} · {Plural.WorkingSets(muscle.WorkingSetCount)}",
+            PercentText.Format(Math.Round(share * 100)),
             share);
     }
 }

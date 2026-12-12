@@ -3,12 +3,13 @@
     x:Class="MauiTrainApp.Views.TrainingPlansPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:MauiTrainApp.Localization"
     xmlns:base="clr-namespace:MauiTrainApp.Views.Base"
     xmlns:controls="clr-namespace:MauiTrainApp.Controls"
-    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items"
-    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels"
+    xmlns:items="clr-namespace:MauiTrainApp.ViewModels.Items;assembly=MauiTrainApp.Presentation"
+    xmlns:viewModels="clr-namespace:MauiTrainApp.ViewModels;assembly=MauiTrainApp.Presentation"
     x:DataType="viewModels:TrainingPlansViewModel"
-    Title="Планы">
+    Title="{loc:Tr PlansTitle}">
 
     <Grid RowDefinitions="Auto,*">
 
@@ -27,19 +28,19 @@
             <Label
                 HorizontalTextAlignment="Center"
                 Style="{StaticResource CardTitle}"
-                Text="Планов пока нет" />
+                Text="{loc:Tr PlansEmptyTitle}" />
             <Label
                 HorizontalTextAlignment="Center"
                 Style="{StaticResource Muted}"
-                Text="План — это набор упражнений с подходами, с которого начинается тренировка" />
+                Text="{loc:Tr PlansEmptyHint}" />
             <Button
                 Command="{Binding CreatePlanCommand}"
                 Style="{StaticResource PrimaryButton}"
-                Text="Создать план" />
+                Text="{loc:Tr PlansCreate}" />
             <Button
                 Command="{Binding OpenExercisesCommand}"
                 Style="{StaticResource GhostButton}"
-                Text="Каталог упражнений" />
+                Text="{loc:Tr PlansExerciseCatalog}" />
         </VerticalStackLayout>
 
         <RefreshView
@@ -53,8 +54,8 @@
 
                     <controls:SectionHeader
                         ActionCommand="{Binding CreatePlanCommand}"
-                        ActionText="+ План"
-                        Title="Тренировочные планы" />
+                        ActionText="{loc:Tr PlansAdd}"
+                        Title="{loc:Tr PlansHeader}" />
 
                     <VerticalStackLayout
                         BindableLayout.ItemsSource="{Binding TrainingPlans}"
@@ -78,7 +79,7 @@
                                                 Grid.Column="1"
                                                 IsVisible="{Binding IsNext}"
                                                 Kind="Accent"
-                                                Text="Следующий"
+                                                Text="{loc:Tr PlansNext}"
                                                 VerticalOptions="Start" />
                                         </Grid>
 
@@ -101,13 +102,13 @@
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:TrainingPlansViewModel}}, Path=StartWorkoutCommand}"
                                                 CommandParameter="{Binding .}"
                                                 Style="{StaticResource PrimaryButton}"
-                                                Text="Начать" />
+                                                Text="{loc:Tr PlansStart}" />
                                             <Button
                                                 Grid.Column="1"
                                                 Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:TrainingPlansViewModel}}, Path=EditPlanCommand}"
                                                 CommandParameter="{Binding .}"
                                                 Style="{StaticResource SecondaryButton}"
-                                                Text="Изменить" />
+                                                Text="{loc:Tr CommonEdit}" />
                                         </Grid>
 
                                     </VerticalStackLayout>
@@ -119,7 +120,7 @@
                     <Button
                         Command="{Binding OpenExercisesCommand}"
                         Style="{StaticResource SecondaryButton}"
-                        Text="Каталог упражнений" />
+                        Text="{loc:Tr PlansExerciseCatalog}" />
 
                 </VerticalStackLayout>
             </ScrollView>

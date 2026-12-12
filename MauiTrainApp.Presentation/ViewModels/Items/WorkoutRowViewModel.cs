@@ -1,6 +1,7 @@
 using MauiTrainApp.Controls;
 using MauiTrainApp.Domain.ReadModels;
 using MauiTrainApp.Formatting;
+using MauiTrainApp.Localization;
 
 namespace MauiTrainApp.ViewModels.Items;
 
@@ -23,11 +24,11 @@ public sealed record WorkoutRowViewModel(
 
         return new WorkoutRowViewModel(
             workout.Id,
-            workout.TrainingPlanName ?? "Тренировка",
+            workout.TrainingPlanName ?? AppText.WorkoutDefaultTitle,
             $"{WorkoutDayText.ToText(workout.WorkoutDay)}, {weekday}",
             $"{workout.WorkoutDay.Day} {weekday}",
             meta,
-            workout.IsCompleted ? "Выполнена" : "Частично",
+            workout.IsCompleted ? AppText.WorkoutStatusCompleted : AppText.WorkoutStatusPartial,
             workout.IsCompleted ? TagChipKind.Accent : TagChipKind.Outline);
     }
 }

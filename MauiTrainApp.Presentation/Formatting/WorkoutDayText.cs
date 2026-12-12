@@ -1,26 +1,17 @@
+using MauiTrainApp.Localization;
+
 namespace MauiTrainApp.Formatting;
 
 public static class WorkoutDayText
 {
-    private static readonly string[] Months =
-    [
-        "января", "февраля", "марта", "апреля", "мая", "июня",
-        "июля", "августа", "сентября", "октября", "ноября", "декабря"
-    ];
+    public static string ToText(DateOnly day) =>
+        AppText.Get("DayMonthFormat", day.Day, AppText.GetList("MonthsGenitive")[day.Month - 1]);
 
-    private static readonly string[] NominativeMonths =
-    [
-        "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-        "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
-    ];
+    public static string ToShortText(DateOnly day) =>
+        AppText.Get("DayMonthFormat", day.Day, AppText.GetList("MonthsGenitive")[day.Month - 1][..3]);
 
-    private static readonly string[] Weekdays = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+    public static string ToWeekday(DateOnly day) => AppText.GetList("WeekdaysShortLower")[(int)day.DayOfWeek];
 
-    public static string ToText(DateOnly day) => $"{day.Day} {Months[day.Month - 1]}";
-
-    public static string ToShortText(DateOnly day) => $"{day.Day} {Months[day.Month - 1][..3]}";
-
-    public static string ToWeekday(DateOnly day) => Weekdays[(int)day.DayOfWeek];
-
-    public static string ToMonthText(DateOnly day) => $"{NominativeMonths[day.Month - 1]} {day.Year}";
+    public static string ToMonthText(DateOnly day) =>
+        $"{AppText.GetList("MonthsNominative")[day.Month - 1]} {day.Year}";
 }

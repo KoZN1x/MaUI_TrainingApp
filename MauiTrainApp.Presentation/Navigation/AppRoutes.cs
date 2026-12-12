@@ -20,6 +20,8 @@ public static class AppRoutes
 
     public const string Progress = "stats";
 
+    public const string Settings = "settings";
+
     public const string WorkoutIdParameter = "workoutId";
 
     public const string TrainingPlanIdParameter = "trainingPlanId";
