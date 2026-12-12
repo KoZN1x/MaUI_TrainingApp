@@ -204,50 +204,88 @@ public class ReadRepositoryTests : IDisposable
         Assert.Null(details.TrainingPlanName);
     }
 
-    [Fact]
-    public async Task ActiveWorkout_IsTodayWorkoutWithUnfinishedWorkingSets()
+    private static readonly DateTimeOffset Now = new(2026, 9, 12, 12, 0, 0, TimeSpan.Zero);
+
+    private async Task<Workout> AddWorkoutAsync(
+        DateTimeOffset startedAt,
+        bool completeSets = false,
+        TimeSpan? duration = null,
+        DateOnly? day = null)
     {
         var squat = await _database.ExercisesWrite.AddAsync(TestData.NewExercise());
-        var workout = await _database.WorkoutsWrite.AddAsync(TestData.NewWorkout(TestData.NewExerciseSet(squat)));
+        var workout = new Workout(day ?? TestData.WorkoutDay, [TestData.NewExerciseSet(squat)], startedAt: startedAt);
 
-        var active = await _database.WorkoutReader.GetActiveAsync(TestData.WorkoutDay);
+        if (completeSets)
+        {
+            workout.ExerciseSets.Single().Complete();
+        }
+
+        if (duration is not null)
+        {
+            workout.SetDuration(duration.Value);
+        }
+
+        return await _database.WorkoutsWrite.AddAsync(workout);
+    }
+
+    [Fact]
+    public async Task ActiveWorkout_IsUnfinishedWorkoutStartedRecently()
+    {
+        var workout = await AddWorkoutAsync(Now.AddHours(-1));
+
+        var active = await _database.WorkoutReader.GetActiveAsync(Now);
 
         Assert.Equal(workout.Id, active!.Id);
     }
 
     [Fact]
-    public async Task ActiveWorkout_IgnoresFullyCompletedWorkout()
+    public async Task ActiveWorkout_KeepsFullyTickedButUnfinishedWorkout()
     {
-        var squat = await _database.ExercisesWrite.AddAsync(TestData.NewExercise());
-        var workout = TestData.NewWorkout(TestData.NewExerciseSet(squat));
+        var workout = await AddWorkoutAsync(Now.AddHours(-1), completeSets: true);
 
-        workout.ExerciseSets.Single().Complete();
+        var active = await _database.WorkoutReader.GetActiveAsync(Now);
 
-        await _database.WorkoutsWrite.AddAsync(workout);
-
-        Assert.Null(await _database.WorkoutReader.GetActiveAsync(TestData.WorkoutDay));
+        Assert.Equal(workout.Id, active!.Id);
     }
 
     [Fact]
     public async Task ActiveWorkout_IgnoresWorkoutWithRecordedDuration()
     {
-        var squat = await _database.ExercisesWrite.AddAsync(TestData.NewExercise());
-        var workout = TestData.NewWorkout(TestData.NewExerciseSet(squat));
+        await AddWorkoutAsync(Now.AddHours(-1), duration: TimeSpan.FromMinutes(45));
 
-        workout.SetDuration(TimeSpan.FromMinutes(45));
-
-        await _database.WorkoutsWrite.AddAsync(workout);
-
-        Assert.Null(await _database.WorkoutReader.GetActiveAsync(TestData.WorkoutDay));
+        Assert.Null(await _database.WorkoutReader.GetActiveAsync(Now));
     }
 
     [Fact]
-    public async Task ActiveWorkout_IgnoresOtherDays()
+    public async Task ActiveWorkout_IgnoresAbandonedWorkout()
     {
-        var squat = await _database.ExercisesWrite.AddAsync(TestData.NewExercise());
-        await _database.WorkoutsWrite.AddAsync(TestData.NewWorkout(TestData.NewExerciseSet(squat)));
+        await AddWorkoutAsync(Now.AddHours(-13));
 
-        Assert.Null(await _database.WorkoutReader.GetActiveAsync(TestData.WorkoutDay.AddDays(1)));
+        Assert.Null(await _database.WorkoutReader.GetActiveAsync(Now));
+    }
+
+    [Fact]
+    public async Task ActiveWorkout_SurvivesMidnight()
+    {
+        var workout = await AddWorkoutAsync(
+            new DateTimeOffset(2026, 9, 12, 23, 40, 0, TimeSpan.FromHours(3)),
+            day: new DateOnly(2026, 9, 12));
+
+        var active = await _database.WorkoutReader.GetActiveAsync(
+            new DateTimeOffset(2026, 9, 13, 0, 30, 0, TimeSpan.FromHours(3)));
+
+        Assert.Equal(workout.Id, active!.Id);
+    }
+
+    [Fact]
+    public async Task ActiveWorkout_PrefersLatestStarted()
+    {
+        await AddWorkoutAsync(Now.AddHours(-3));
+        var latest = await AddWorkoutAsync(Now.AddHours(-1));
+
+        var active = await _database.WorkoutReader.GetActiveAsync(Now);
+
+        Assert.Equal(latest.Id, active!.Id);
     }
 
     [Fact]

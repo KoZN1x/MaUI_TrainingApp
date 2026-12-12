@@ -44,12 +44,12 @@ public sealed class TrainingPlan : ExerciseSetAggregate
     {
         if (ExerciseSets.Count == 0)
         {
-            throw new InvariantException($"Training plan '{Name}' has no exercise sets to start a workout");
+            throw new InvariantException(ErrorCodes.TrainingPlanEmpty, Name);
         }
 
         if (previousWorkout is not null && previousWorkout.TrainingPlanId != Id)
         {
-            throw new InvariantException($"Previous workout belongs to another training plan, not to '{Name}'");
+            throw new InvariantException(ErrorCodes.PreviousWorkoutFromAnotherPlan, Name);
         }
 
         var exerciseSets = ExerciseSets
@@ -75,7 +75,7 @@ public sealed class TrainingPlan : ExerciseSetAggregate
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new InvariantException("Training plan name couldn't be empty");
+            throw new InvariantException(ErrorCodes.TrainingPlanNameEmpty);
         }
 
         return name.Trim();

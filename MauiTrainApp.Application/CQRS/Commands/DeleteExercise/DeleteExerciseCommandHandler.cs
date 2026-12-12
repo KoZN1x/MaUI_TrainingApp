@@ -27,8 +27,7 @@ internal sealed class DeleteExerciseCommandHandler : ICommandHandler<DeleteExerc
 
         if (await _exerciseReader.IsUsedAsync(exercise.Id, cancellationToken))
         {
-            throw new InvariantException(
-                $"Упражнение «{exercise.Name}» входит в планы или проведённые тренировки и не может быть удалено");
+            throw new InvariantException(ErrorCodes.ExerciseInUse, exercise.Name);
         }
 
         await _exercises.DeleteAsync(exercise, cancellationToken);

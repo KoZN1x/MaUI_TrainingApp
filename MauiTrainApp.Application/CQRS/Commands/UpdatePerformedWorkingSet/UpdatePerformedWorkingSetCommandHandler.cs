@@ -21,7 +21,7 @@ internal sealed class UpdatePerformedWorkingSetCommandHandler
     {
         var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
-        var exerciseSet = workout.GetExerciseSet(command.ExerciseSetId);
+        var exerciseSet = workout.GetEditableExerciseSet(command.ExerciseSetId);
 
         exerciseSet.UpdateWorkingSet(command.WorkingSetIndex, command.Reps, command.Weight);
 

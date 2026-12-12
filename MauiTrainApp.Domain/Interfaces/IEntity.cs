@@ -1,4 +1,4 @@
-﻿namespace MauiTrainApp.Domain.Interfaces
+namespace MauiTrainApp.Domain.Interfaces
 {
     public interface IEntity
     {

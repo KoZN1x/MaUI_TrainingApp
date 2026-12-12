@@ -1,4 +1,4 @@
-﻿using MauiTrainApp.Domain.Interfaces;
+using MauiTrainApp.Domain.Interfaces;
 
 namespace MauiTrainApp.Infrastructure.Interfaces
 {

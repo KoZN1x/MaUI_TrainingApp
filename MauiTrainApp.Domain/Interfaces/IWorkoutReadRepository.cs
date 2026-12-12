@@ -15,7 +15,11 @@ public interface IWorkoutReadRepository : IReadRepository<WorkoutListItemReadMod
 
     Task<Guid?> GetLastWorkoutIdAsync(Guid trainingPlanId, CancellationToken cancellationToken = default);
 
-    Task<WorkoutListItemReadModel?> GetActiveAsync(DateOnly day, CancellationToken cancellationToken = default);
+    Task<WorkoutListItemReadModel?> GetActiveAsync(DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyCollection<Guid>> GetAbandonedIdsAsync(
+        DateTimeOffset startedBefore,
+        CancellationToken cancellationToken = default);
 
     Task<Guid?> GetLastTrainingPlanIdAsync(CancellationToken cancellationToken = default);
 }

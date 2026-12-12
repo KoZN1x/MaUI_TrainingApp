@@ -23,7 +23,7 @@ internal sealed class UpdatePlannedExerciseSetCommandHandler
     {
         if (command.Sets <= 0)
         {
-            throw new InvariantException("Exercise set should have at least one working set");
+            throw new InvariantException(ErrorCodes.PlannedExerciseHasNoWorkingSets);
         }
 
         var trainingPlan = await _trainingPlans.GetRequiredAsync(command.TrainingPlanId, cancellationToken);

@@ -1,3 +1,4 @@
+using MauiTrainApp.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -358,9 +359,9 @@ namespace MauiTrainApp.ViewModels
                 }
 
                 var confirmed = await _dialogs.ConfirmAsync(
-                    "Удалить план?",
-                    "Проведённые по нему тренировки останутся в истории.",
-                    "Удалить");
+                    AppText.DeletePlanTitle,
+                    AppText.DeletePlanMessage,
+                    AppText.DeleteAction);
 
                 if (!confirmed)
                 {

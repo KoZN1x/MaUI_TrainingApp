@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ErrorDialogTitle" xml:space="preserve">
+    <value>Не получилось</value>
+  </data>
+  <data name="ErrorDialogAccept" xml:space="preserve">
+    <value>Понятно</value>
+  </data>
+  <data name="ConfirmAccept" xml:space="preserve">
+    <value>Да</value>
+  </data>
+  <data name="ConfirmCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="DeleteAction" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="RemoveAction" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="DeleteExerciseTitle" xml:space="preserve">
+    <value>Удалить упражнение?</value>
+  </data>
+  <data name="DeleteExerciseMessage" xml:space="preserve">
+    <value>«{0}» исчезнет из каталога. Упражнение, входящее в план или проведённую тренировку, удалить нельзя.</value>
+  </data>
+  <data name="DeletePlanTitle" xml:space="preserve">
+    <value>Удалить план?</value>
+  </data>
+  <data name="DeletePlanMessage" xml:space="preserve">
+    <value>Проведённые по нему тренировки останутся в истории.</value>
+  </data>
+  <data name="DeleteWorkoutTitle" xml:space="preserve">
+    <value>Удалить тренировку?</value>
+  </data>
+  <data name="DeleteWorkoutMessage" xml:space="preserve">
+    <value>Она исчезнет из истории и перестанет учитываться в прогрессе.</value>
+  </data>
+  <data name="RemoveWorkoutExerciseTitle" xml:space="preserve">
+    <value>Убрать «{0}»?</value>
+  </data>
+  <data name="RemoveWorkoutExerciseMessage" xml:space="preserve">
+    <value>Упражнение и все его подходы исчезнут из этой тренировки. План не изменится.</value>
+  </data>
+  <data name="CancelWorkoutTitle" xml:space="preserve">
+    <value>Отменить тренировку?</value>
+  </data>
+  <data name="CancelWorkoutMessage" xml:space="preserve">
+    <value>Тренировка и все отмеченные подходы будут удалены.</value>
+  </data>
+  <data name="BackupShareTitle" xml:space="preserve">
+    <value>Копия базы тренировок</value>
+  </data>
+</root>

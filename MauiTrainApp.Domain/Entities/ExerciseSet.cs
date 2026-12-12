@@ -117,7 +117,7 @@ namespace MauiTrainApp.Domain.Entities
         {
             if (_workingSets.Count == 0)
             {
-                throw new InvariantException("Exercise set without working sets couldn't be completed");
+                throw new InvariantException(ErrorCodes.ExerciseSetHasNoWorkingSets);
             }
 
             for (var index = 0; index < _workingSets.Count; index++)
@@ -132,7 +132,7 @@ namespace MauiTrainApp.Domain.Entities
         {
             if (index < 0 || index >= _workingSets.Count)
             {
-                throw new InvariantException($"Working set index {index} is out of range");
+                throw new InvariantException(ErrorCodes.WorkingSetIndexOutOfRange, index);
             }
 
             return index;

@@ -1,12 +1,24 @@
+using System.Globalization;
+using MauiTrainApp.Domain.Localization;
+
 namespace MauiTrainApp.Domain.Exceptions;
 
 public abstract class AppException : Exception
 {
-    protected AppException(string message, string? userMessage = null, Exception? innerException = null)
-        : base(message, innerException)
+    protected AppException(
+        string code,
+        IReadOnlyList<object?> arguments,
+        Exception? innerException = null,
+        string? technicalMessage = null)
+        : base(technicalMessage ?? ErrorMessages.Format(code, arguments, CultureInfo.InvariantCulture), innerException)
     {
-        UserMessage = userMessage ?? message;
+        Code = code;
+        Arguments = arguments;
     }
 
-    public string UserMessage { get; }
+    public string Code { get; }
+
+    public IReadOnlyList<object?> Arguments { get; }
+
+    public string UserMessage => ErrorMessages.Format(Code, Arguments, CultureInfo.CurrentUICulture);
 }

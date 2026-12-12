@@ -27,7 +27,7 @@ internal sealed class AddPlannedExerciseSetCommandHandler
     {
         if (command.Sets <= 0)
         {
-            throw new InvariantException("Planned exercise needs at least one working set");
+            throw new InvariantException(ErrorCodes.PlannedExerciseHasNoWorkingSets);
         }
 
         var trainingPlan = await _trainingPlans.GetRequiredAsync(command.TrainingPlanId, cancellationToken);
@@ -36,7 +36,7 @@ internal sealed class AddPlannedExerciseSetCommandHandler
 
         if (trainingPlan.ExerciseSets.Any(x => x.Exercise.Id == exercise.Id))
         {
-            throw new InvariantException($"Exercise {exercise.Name} is already a part of {trainingPlan.Name}");
+            throw new InvariantException(ErrorCodes.ExerciseAlreadyInPlan, exercise.Name, trainingPlan.Name);
         }
 
         var workingSet = new WorkingSet

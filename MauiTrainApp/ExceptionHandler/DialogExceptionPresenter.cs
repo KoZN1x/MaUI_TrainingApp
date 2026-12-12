@@ -1,3 +1,4 @@
+using MauiTrainApp.Localization;
 using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.ExceptionHandler.Interfaces;
 using Microsoft.Maui.ApplicationModel;
@@ -6,9 +7,6 @@ namespace MauiTrainApp.ExceptionHandler
 {
     internal sealed class DialogExceptionPresenter : IExceptionPresenter
     {
-        private const string Title = "Не получилось";
-        private const string Accept = "Понятно";
-
         public Task PresentAsync(AppException exception)
         {
             ArgumentNullException.ThrowIfNull(exception);
@@ -19,7 +17,7 @@ namespace MauiTrainApp.ExceptionHandler
 
                 return page is null
                     ? Task.CompletedTask
-                    : page.DisplayAlertAsync(Title, exception.UserMessage, Accept);
+                    : page.DisplayAlertAsync(AppText.ErrorDialogTitle, exception.UserMessage, AppText.ErrorDialogAccept);
             });
         }
     }

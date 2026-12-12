@@ -22,9 +22,16 @@ internal sealed class CompleteWorkoutCommandHandler
     {
         var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
-        if (workout.ExerciseSets.All(x => !x.WorkingSets.Any(workingSet => workingSet.IsCompleted)))
+        foreach (var value in command.PendingValues ?? [])
         {
-            throw new InvariantException("Workout without a single completed working set couldn't be finished");
+            workout
+                .GetEditableExerciseSet(value.ExerciseSetId)
+                .UpdateWorkingSet(value.WorkingSetIndex, value.Reps, value.Weight);
+        }
+
+        if (!workout.HasCompletedWorkingSets)
+        {
+            throw new InvariantException(ErrorCodes.WorkoutHasNoCompletedSets);
         }
 
         workout.CompleteAt(command.CompletedAt);

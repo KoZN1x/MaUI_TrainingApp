@@ -1,4 +1,4 @@
-﻿using MauiTrainApp.Infrastructure.Records;
+using MauiTrainApp.Infrastructure.Records;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 

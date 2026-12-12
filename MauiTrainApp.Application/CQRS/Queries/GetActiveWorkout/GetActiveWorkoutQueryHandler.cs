@@ -16,6 +16,6 @@ internal sealed class GetActiveWorkoutQueryHandler : IQueryHandler<GetActiveWork
         GetActiveWorkoutQuery query,
         CancellationToken cancellationToken = default)
     {
-        return new GetActiveWorkoutResult(await _workouts.GetActiveAsync(query.Day, cancellationToken));
+        return new GetActiveWorkoutResult(await _workouts.GetActiveAsync(query.Now, cancellationToken));
     }
 }

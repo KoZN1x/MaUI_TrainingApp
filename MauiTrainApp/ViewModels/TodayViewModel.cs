@@ -91,7 +91,7 @@ namespace MauiTrainApp.ViewModels
 
                 TodayText = $"{WorkoutDayConverter.ToText(today)}, {WorkoutDayConverter.ToWeekday(today)}";
 
-                var activeTask = QueryAsync(new GetActiveWorkoutQuery(today), token);
+                var activeTask = QueryAsync(new GetActiveWorkoutQuery(DateTimeOffset.UtcNow), token);
                 var nextTask = QueryAsync(new GetNextTrainingPlanQuery(today), token);
                 var historyTask = QueryAsync(
                     new GetWorkoutsQuery(today.AddDays(-(HistoryDays - 1)), today), token);

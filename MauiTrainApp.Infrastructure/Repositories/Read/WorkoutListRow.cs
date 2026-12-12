@@ -10,6 +10,7 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
         string? TrainingPlanName,
         int? DurationSeconds,
         DateTimeOffset CreatedAt,
+        DateTimeOffset StartedAt,
         List<ICollection<WorkingSet>> WorkingSets);
 
     internal static class WorkoutListRowExtensions

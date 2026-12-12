@@ -9,7 +9,7 @@ namespace MauiTrainApp.Domain.ValueObjects
             get;
             init
             {
-                if (value == 0) throw new InvariantException("Reps couldn't be 0");
+                if (value == 0) throw new InvariantException(ErrorCodes.RepsZero);
                 field = value;
             }
         }
@@ -18,7 +18,7 @@ namespace MauiTrainApp.Domain.ValueObjects
             get;
             init
             {
-                if (value < 0) throw new InvariantException("Weight couldn't be below 0");
+                if (value < 0) throw new InvariantException(ErrorCodes.WeightNegative);
                 field = value;
             }
         }

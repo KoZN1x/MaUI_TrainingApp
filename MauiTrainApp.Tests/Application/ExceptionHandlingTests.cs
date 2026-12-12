@@ -11,6 +11,7 @@ using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Core.DI;
 using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Infrastructure.DI;
+using MauiTrainApp.Tests.Common;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -28,6 +29,7 @@ public class ExceptionHandlingTests : IAsyncLifetime
             .AddInfrastructure(_databasePath)
             .AddApplication()
             .AddCommand<BoomCommand, BoomResult, BoomCommandHandler>()
+            .AddCommand<ArgumentBoomCommand, BoomResult, ArgumentBoomCommandHandler>()
             .BuildServiceProvider();
 
         return _provider.MigrateDatabaseAsync();
@@ -53,7 +55,13 @@ public class ExceptionHandlingTests : IAsyncLifetime
         var exception = await Assert.ThrowsAsync<ValidationException>(
             () => sender.SendAsync(new CreateExerciseCommand("   ")));
 
-        Assert.Equal("Exercise name couldn't be empty", exception.UserMessage);
+        using (UiCulture.Use("ru-RU"))
+        {
+            Assert.Equal("Введите название упражнения.", exception.UserMessage);
+        }
+
+        Assert.Equal("Exercise name couldn't be empty", exception.Message);
+        Assert.Equal(ErrorCodes.ExerciseNameEmpty, exception.Code);
     }
 
     [Fact]
@@ -102,8 +110,21 @@ public class ExceptionHandlingTests : IAsyncLifetime
             () => sender.SendAsync(new BoomCommand()));
 
         Assert.IsType<InvalidTimeZoneException>(exception.InnerException);
-        Assert.Equal("Something went wrong. Please try again.", exception.UserMessage);
+        using (UiCulture.Use("ru-RU"))
+        {
+            Assert.Equal("Что-то пошло не так. Попробуйте ещё раз.", exception.UserMessage);
+        }
+
         Assert.Equal("boom", exception.Message);
+    }
+
+    [Fact]
+    public async Task ArgumentException_BecomesUnexpectedException()
+    {
+        var sender = Sender();
+
+        await Assert.ThrowsAsync<UnexpectedException>(
+            () => sender.SendAsync(new ArgumentBoomCommand()));
     }
 
     [Fact]
@@ -122,6 +143,8 @@ public class ExceptionHandlingTests : IAsyncLifetime
 
     private sealed record BoomCommand : ICommand<BoomResult>;
 
+    private sealed record ArgumentBoomCommand : ICommand<BoomResult>;
+
     private sealed record BoomResult;
 
     private sealed class BoomCommandHandler : ICommandHandler<BoomCommand, BoomResult>
@@ -131,6 +154,14 @@ public class ExceptionHandlingTests : IAsyncLifetime
             cancellationToken.ThrowIfCancellationRequested();
 
             throw new InvalidTimeZoneException("boom");
+        }
+    }
+
+    private sealed class ArgumentBoomCommandHandler : ICommandHandler<ArgumentBoomCommand, BoomResult>
+    {
+        public Task<BoomResult> HandleAsync(ArgumentBoomCommand command, CancellationToken cancellationToken = default)
+        {
+            throw new ArgumentException("bad");
         }
     }
 }

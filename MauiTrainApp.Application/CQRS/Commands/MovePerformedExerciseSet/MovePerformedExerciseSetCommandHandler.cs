@@ -21,8 +21,6 @@ internal sealed class MovePerformedExerciseSetCommandHandler
     {
         var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
-        workout.EnsureInProgress();
-
         workout.MoveExerciseSet(command.ExerciseSetId, command.NewIndex);
 
         await _workouts.UpdateAsync(workout, cancellationToken);

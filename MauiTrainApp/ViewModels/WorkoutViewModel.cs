@@ -1,3 +1,4 @@
+using MauiTrainApp.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -44,6 +45,7 @@ namespace MauiTrainApp.ViewModels
         private Guid _workoutId;
         private WorkoutDetailsReadModel? _workout;
         private bool _isAppeared;
+        private bool _isFinished;
 
         [ObservableProperty]
         private string _title = "Тренировка";
@@ -101,6 +103,7 @@ namespace MauiTrainApp.ViewModels
             if (query.TryGetValue(AppRoutes.WorkoutIdParameter, out var value) && value is Guid workoutId)
             {
                 _workoutId = workoutId;
+                _isFinished = false;
             }
         }
 
@@ -195,6 +198,11 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
+                if (_isFinished)
+                {
+                    return;
+                }
+
                 var exercise = Exercises.FirstOrDefault(x => x.Id == workingSet.ExerciseSetId);
 
                 if (exercise is null || !exercise.WorkingSets.Contains(workingSet))
@@ -233,7 +241,7 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
-                if (Current(exercise) is not { } current)
+                if (_isFinished || Current(exercise) is not { } current)
                 {
                     return;
                 }
@@ -269,15 +277,15 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
-                if (Current(exercise) is not { } current)
+                if (_isFinished || Current(exercise) is not { } current)
                 {
                     return;
                 }
 
                 var confirmed = await _dialogs.ConfirmAsync(
-                    $"Убрать «{current.ExerciseName}»?",
-                    "Упражнение и все его подходы исчезнут из этой тренировки. План не изменится.",
-                    "Убрать");
+                    AppText.RemoveWorkoutExerciseTitle(current.ExerciseName),
+                    AppText.RemoveWorkoutExerciseMessage,
+                    AppText.RemoveAction);
 
                 if (!confirmed)
                 {
@@ -327,7 +335,7 @@ namespace MauiTrainApp.ViewModels
             return RunAsync(async token =>
             {
                 // The picker hides exercises already in the workout; a second tap on the same row must not add it twice.
-                if (Exercises.Any(x => x.ExerciseId == exercise.Id))
+                if (_isFinished || Exercises.Any(x => x.ExerciseId == exercise.Id))
                 {
                     return;
                 }
@@ -373,7 +381,7 @@ namespace MauiTrainApp.ViewModels
         {
             await RunAsync(async token =>
             {
-                if (!IsCurrent(workingSet))
+                if (_isFinished || !IsCurrent(workingSet))
                 {
                     return;
                 }
@@ -404,7 +412,7 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
-                if (!IsCurrent(workingSet))
+                if (_isFinished || !IsCurrent(workingSet))
                 {
                     return;
                 }
@@ -443,7 +451,7 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
-                if (Current(exercise) is not { } current)
+                if (_isFinished || Current(exercise) is not { } current)
                 {
                     return;
                 }
@@ -466,7 +474,7 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
-                if (Current(exercise) is not { } current)
+                if (_isFinished || Current(exercise) is not { } current)
                 {
                     return;
                 }
@@ -487,14 +495,32 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
-                foreach (var workingSet in Exercises.SelectMany(x => x.WorkingSets).ToList())
+                var pendingValues = new List<PerformedWorkingSetValue>();
+                var pendingSets = new List<(WorkingSetViewModel WorkingSet, byte Reps, double Weight)>();
+
+                foreach (var workingSet in Exercises.SelectMany(x => x.WorkingSets))
                 {
                     var (reps, weight) = Pending(workingSet);
 
-                    await PersistAsync(workingSet, reps, weight, token);
+                    if (reps != workingSet.Reps || Math.Abs(weight - workingSet.Weight) >= double.Epsilon)
+                    {
+                        pendingSets.Add((workingSet, reps, weight));
+                        pendingValues.Add(new PerformedWorkingSetValue(
+                            workingSet.ExerciseSetId,
+                            workingSet.Index,
+                            reps,
+                            weight));
+                    }
                 }
 
-                await SendAsync(new CompleteWorkoutCommand(_workoutId, DateTimeOffset.UtcNow), token);
+                await SendAsync(new CompleteWorkoutCommand(_workoutId, DateTimeOffset.UtcNow, pendingValues), token);
+
+                _isFinished = true;
+
+                foreach (var (workingSet, reps, weight) in pendingSets)
+                {
+                    workingSet.Apply(reps, weight);
+                }
 
                 _clock.Stop();
 
@@ -508,9 +534,9 @@ namespace MauiTrainApp.ViewModels
             return RunAsync(async token =>
             {
                 var confirmed = await _dialogs.ConfirmAsync(
-                    "Отменить тренировку?",
-                    "Тренировка и все отмеченные подходы будут удалены.",
-                    "Удалить");
+                    AppText.CancelWorkoutTitle,
+                    AppText.CancelWorkoutMessage,
+                    AppText.DeleteAction);
 
                 if (!confirmed)
                 {
@@ -518,6 +544,8 @@ namespace MauiTrainApp.ViewModels
                 }
 
                 await SendAsync(new DeleteWorkoutCommand(_workoutId), token);
+
+                _isFinished = true;
 
                 _clock.Stop();
 
@@ -533,7 +561,7 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
-                if (!IsCurrent(workingSet))
+                if (_isFinished || !IsCurrent(workingSet))
                 {
                     return;
                 }

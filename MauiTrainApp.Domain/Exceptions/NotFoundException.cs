@@ -2,11 +2,11 @@ namespace MauiTrainApp.Domain.Exceptions;
 
 public sealed class NotFoundException : AppException
 {
-    public NotFoundException(string message, Exception? innerException = null)
-        : base(message, message, innerException)
+    private NotFoundException(IReadOnlyList<object?> arguments)
+        : base(ErrorCodes.NotFound, arguments)
     {
     }
 
     public static NotFoundException For<TEntity>(Guid id) =>
-        new($"{typeof(TEntity).Name} with id '{id}' was not found");
+        new([typeof(TEntity).Name, id]);
 }

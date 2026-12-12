@@ -19,6 +19,8 @@ namespace MauiTrainApp.Domain.Entities
             StartedAt = startedAt ?? DateTimeOffset.UtcNow;
         }
 
+        public static readonly TimeSpan AbandonedAfter = TimeSpan.FromHours(12);
+
         #region Properties
 
         public DateOnly WorkoutDay { get; private set; }
@@ -32,6 +34,32 @@ namespace MauiTrainApp.Domain.Entities
         public bool IsCompleted => ExerciseSets.Count > 0 && ExerciseSets.All(x => x.IsCompleted);
 
         public double TotalVolume => ExerciseSets.Sum(x => x.CompletedVolume);
+
+        public bool HasCompletedWorkingSets =>
+            ExerciseSets.Any(x => x.WorkingSets.Any(workingSet => workingSet.IsCompleted));
+
+        public DateTimeOffset LastActivityAt
+        {
+            get
+            {
+                var last = StartedAt;
+
+                if (UpdatedAt is { } updatedAt && updatedAt > last)
+                {
+                    last = updatedAt;
+                }
+
+                foreach (var exerciseSet in ExerciseSets)
+                {
+                    if (exerciseSet.UpdatedAt is { } setUpdatedAt && setUpdatedAt > last)
+                    {
+                        last = setUpdatedAt;
+                    }
+                }
+
+                return last;
+            }
+        }
 
         #endregion
 
@@ -55,19 +83,25 @@ namespace MauiTrainApp.Domain.Entities
         {
             if (Duration is not null)
             {
-                throw new InvariantException("Completed workout couldn't be changed");
+                throw new InvariantException(ErrorCodes.WorkoutCompleted);
             }
         }
 
+        protected override void EnsureEditable() => EnsureInProgress();
+
         public void CompleteAt(DateTimeOffset completedAt)
         {
+            EnsureInProgress();
+
             if (completedAt < StartedAt)
             {
-                throw new InvariantException("Workout couldn't be completed before it started");
+                throw new InvariantException(ErrorCodes.WorkoutCompletedBeforeStart);
             }
 
             SetDuration(completedAt - StartedAt);
         }
+
+        public void CloseAbandoned() => CompleteAt(LastActivityAt);
 
         public void SetDuration(TimeSpan? duration)
         {
@@ -80,7 +114,7 @@ namespace MauiTrainApp.Domain.Entities
         {
             if (duration is not null && duration.Value < TimeSpan.Zero)
             {
-                throw new InvariantException("Workout duration couldn't be negative");
+                throw new InvariantException(ErrorCodes.WorkoutDurationNegative);
             }
 
             return duration;

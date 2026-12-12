@@ -23,7 +23,7 @@ internal sealed class AddPerformedWorkingSetCommandHandler
     {
         var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
-        var exerciseSet = workout.GetExerciseSet(command.ExerciseSetId);
+        var exerciseSet = workout.GetEditableExerciseSet(command.ExerciseSetId);
 
         var index = exerciseSet.RepeatLastWorkingSet(DefaultReps);
 

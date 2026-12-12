@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ErrorDialogTitle" xml:space="preserve">
+    <value>Could not complete</value>
+  </data>
+  <data name="ErrorDialogAccept" xml:space="preserve">
+    <value>Got it</value>
+  </data>
+  <data name="ConfirmAccept" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="ConfirmCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="DeleteAction" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="RemoveAction" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="DeleteExerciseTitle" xml:space="preserve">
+    <value>Delete exercise?</value>
+  </data>
+  <data name="DeleteExerciseMessage" xml:space="preserve">
+    <value>“{0}” will disappear from the catalog. An exercise that is part of a plan or a completed workout cannot be deleted.</value>
+  </data>
+  <data name="DeletePlanTitle" xml:space="preserve">
+    <value>Delete plan?</value>
+  </data>
+  <data name="DeletePlanMessage" xml:space="preserve">
+    <value>Workouts already done from it will stay in the history.</value>
+  </data>
+  <data name="DeleteWorkoutTitle" xml:space="preserve">
+    <value>Delete workout?</value>
+  </data>
+  <data name="DeleteWorkoutMessage" xml:space="preserve">
+    <value>It will disappear from the history and stop counting toward progress.</value>
+  </data>
+  <data name="RemoveWorkoutExerciseTitle" xml:space="preserve">
+    <value>Remove “{0}”?</value>
+  </data>
+  <data name="RemoveWorkoutExerciseMessage" xml:space="preserve">
+    <value>The exercise and all its sets will disappear from this workout. The plan will not change.</value>
+  </data>
+  <data name="CancelWorkoutTitle" xml:space="preserve">
+    <value>Cancel workout?</value>
+  </data>
+  <data name="CancelWorkoutMessage" xml:space="preserve">
+    <value>The workout and all completed sets will be deleted.</value>
+  </data>
+  <data name="BackupShareTitle" xml:space="preserve">
+    <value>Workout database copy</value>
+  </data>
+</root>

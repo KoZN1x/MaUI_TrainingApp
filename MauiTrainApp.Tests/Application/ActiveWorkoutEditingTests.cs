@@ -243,4 +243,47 @@ public class ActiveWorkoutEditingTests : IAsyncLifetime
         await Assert.ThrowsAsync<ValidationException>(
             () => sender.SendAsync(new CompleteWorkingSetCommand(workoutId, set.Id, 0, 8, null)));
     }
+
+    [Fact]
+    public async Task CompleteWorkout_AppliesPendingValuesAndFinishes()
+    {
+        var sender = Sender();
+        var workoutId = await StartAsync(sender);
+        var set = await SingleExerciseSetAsync(sender, workoutId);
+
+        await sender.SendAsync(new CompleteWorkingSetCommand(workoutId, set.Id, 0));
+        await sender.SendAsync(new CompleteWorkoutCommand(
+            workoutId,
+            DateTimeOffset.UtcNow,
+            [new PerformedWorkingSetValue(set.Id, 1, 8, 62.5)]));
+
+        var details = await WorkoutAsync(sender, workoutId);
+
+        Assert.Equal(8, details.ExerciseSets.First().WorkingSets.ElementAt(1).Reps);
+        Assert.Equal(62.5, details.ExerciseSets.First().WorkingSets.ElementAt(1).Weight);
+        Assert.NotNull(details.Duration);
+    }
+
+    [Fact]
+    public async Task CompleteWorkout_WithInvalidPendingValue_SavesNothing()
+    {
+        var sender = Sender();
+        var workoutId = await StartAsync(sender);
+        var set = await SingleExerciseSetAsync(sender, workoutId);
+
+        await sender.SendAsync(new CompleteWorkingSetCommand(workoutId, set.Id, 0));
+
+        await Assert.ThrowsAsync<ValidationException>(() => sender.SendAsync(new CompleteWorkoutCommand(
+            workoutId,
+            DateTimeOffset.UtcNow,
+            [new PerformedWorkingSetValue(set.Id, 0, 12, 70), new PerformedWorkingSetValue(set.Id, 99, 5, 5)])));
+
+        var details = await WorkoutAsync(sender, workoutId);
+        var first = details.ExerciseSets.First().WorkingSets.First();
+
+        Assert.NotEqual(12, first.Reps);
+        Assert.Equal(set.WorkingSets.First().Reps, first.Reps);
+        Assert.Equal(set.WorkingSets.First().Weight, first.Weight);
+        Assert.Null(details.Duration);
+    }
 }

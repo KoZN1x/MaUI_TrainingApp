@@ -50,7 +50,7 @@ namespace MauiTrainApp.Domain.Entities
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                throw new InvariantException("Exercise name couldn't be empty");
+                throw new InvariantException(ErrorCodes.ExerciseNameEmpty);
             }
 
             return name.Trim();

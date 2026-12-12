@@ -1,3 +1,4 @@
+using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Interfaces;
 using MauiTrainApp.Domain.ReadModels;
 using MauiTrainApp.Infrastructure.Database;
@@ -72,16 +73,34 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
         }
 
         public async Task<WorkoutListItemReadModel?> GetActiveAsync(
-            DateOnly day,
+            DateTimeOffset now,
             CancellationToken cancellationToken = default)
         {
-            var candidates = await Project(Query.Where(x => x.WorkoutDay == day && x.DurationSeconds == null))
+            var candidates = await Project(Query.Where(x => x.DurationSeconds == null))
+                .ToListAsync(cancellationToken);
+
+            var threshold = now - Workout.AbandonedAfter;
+
+            return candidates
+                .Where(x => x.StartedAt > threshold)
+                .OrderByDescending(x => x.StartedAt)
+                .Select(x => x.ToReadModel())
+                .FirstOrDefault(x => x.TotalWorkingSetCount > 0);
+        }
+
+        public async Task<IReadOnlyCollection<Guid>> GetAbandonedIdsAsync(
+            DateTimeOffset startedBefore,
+            CancellationToken cancellationToken = default)
+        {
+            var candidates = await Query
+                .Where(x => x.DurationSeconds == null)
+                .Select(x => new { x.Id, x.StartedAt })
                 .ToListAsync(cancellationToken);
 
             return candidates
-                .OrderByDescending(x => x.CreatedAt)
-                .Select(x => x.ToReadModel())
-                .FirstOrDefault(x => x.TotalWorkingSetCount > 0 && !x.IsCompleted);
+                .Where(x => x.StartedAt < startedBefore)
+                .Select(x => x.Id)
+                .ToList();
         }
 
         protected override async Task<IReadOnlyCollection<WorkoutListItemReadModel>> ListAsync(
@@ -142,6 +161,7 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
                 x.TrainingPlan!.Name,
                 x.DurationSeconds,
                 x.CreatedAt,
+                x.StartedAt,
                 x.ExerciseSets.Select(exerciseSet => exerciseSet.WorkingSets).ToList()));
         }
     }

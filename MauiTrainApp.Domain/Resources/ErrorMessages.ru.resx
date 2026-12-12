@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ExerciseSetAlreadyAdded" xml:space="preserve">
+    <value>Это упражнение уже добавлено.</value>
+  </data>
+  <data name="ExerciseSetDuplicated" xml:space="preserve">
+    <value>Упражнение встречается в списке дважды.</value>
+  </data>
+  <data name="ExerciseSetIndexOutOfRange" xml:space="preserve">
+    <value>Нельзя переместить упражнение на эту позицию.</value>
+  </data>
+  <data name="ExerciseSetNotFound" xml:space="preserve">
+    <value>Упражнение не найдено — обновите экран и попробуйте снова.</value>
+  </data>
+  <data name="ExerciseNameEmpty" xml:space="preserve">
+    <value>Введите название упражнения.</value>
+  </data>
+  <data name="ExerciseSetHasNoWorkingSets" xml:space="preserve">
+    <value>В упражнении нет подходов — отмечать нечего.</value>
+  </data>
+  <data name="WorkingSetIndexOutOfRange" xml:space="preserve">
+    <value>Подход не найден — обновите экран и попробуйте снова.</value>
+  </data>
+  <data name="TrainingPlanEmpty" xml:space="preserve">
+    <value>В плане «{0}» нет упражнений — добавьте хотя бы одно.</value>
+  </data>
+  <data name="PreviousWorkoutFromAnotherPlan" xml:space="preserve">
+    <value>Не удалось подобрать прошлую тренировку для плана «{0}».</value>
+  </data>
+  <data name="TrainingPlanNameEmpty" xml:space="preserve">
+    <value>Введите название плана.</value>
+  </data>
+  <data name="WorkoutCompleted" xml:space="preserve">
+    <value>Завершённую тренировку нельзя изменить.</value>
+  </data>
+  <data name="WorkoutCompletedBeforeStart" xml:space="preserve">
+    <value>Время завершения раньше начала тренировки.</value>
+  </data>
+  <data name="WorkoutDurationNegative" xml:space="preserve">
+    <value>Длительность тренировки не может быть отрицательной.</value>
+  </data>
+  <data name="RepsZero" xml:space="preserve">
+    <value>Количество повторений должно быть больше нуля.</value>
+  </data>
+  <data name="WeightNegative" xml:space="preserve">
+    <value>Вес не может быть отрицательным.</value>
+  </data>
+  <data name="WeekScheduleMaskOutOfRange" xml:space="preserve">
+    <value>Некорректное расписание по дням недели.</value>
+  </data>
+  <data name="DayOfWeekUnsupported" xml:space="preserve">
+    <value>Некорректный день недели.</value>
+  </data>
+  <data name="SetsCountOutOfRange" xml:space="preserve">
+    <value>Недопустимое число подходов: {0}.</value>
+  </data>
+  <data name="ExerciseAlreadyInWorkout" xml:space="preserve">
+    <value>Это упражнение уже есть в тренировке.</value>
+  </data>
+  <data name="PlannedExerciseHasNoWorkingSets" xml:space="preserve">
+    <value>Добавьте упражнению хотя бы один подход.</value>
+  </data>
+  <data name="ExerciseAlreadyInPlan" xml:space="preserve">
+    <value>Упражнение «{0}» уже есть в плане «{1}».</value>
+  </data>
+  <data name="RepsAndWeightTogether" xml:space="preserve">
+    <value>Укажите и повторения, и вес.</value>
+  </data>
+  <data name="WorkoutHasNoCompletedSets" xml:space="preserve">
+    <value>Отметьте хотя бы один подход, чтобы завершить тренировку.</value>
+  </data>
+  <data name="ExerciseAlreadyExists" xml:space="preserve">
+    <value>Упражнение «{0}» уже есть в каталоге.</value>
+  </data>
+  <data name="ExerciseInUse" xml:space="preserve">
+    <value>Упражнение «{0}» входит в планы или проведённые тренировки и не может быть удалено.</value>
+  </data>
+  <data name="PeriodEndBeforeStart" xml:space="preserve">
+    <value>Конец периода раньше его начала.</value>
+  </data>
+  <data name="NotFound" xml:space="preserve">
+    <value>Запись не найдена — возможно, её уже удалили.</value>
+  </data>
+  <data name="Unexpected" xml:space="preserve">
+    <value>Что-то пошло не так. Попробуйте ещё раз.</value>
+  </data>
+</root>

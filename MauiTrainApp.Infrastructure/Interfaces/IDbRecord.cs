@@ -1,4 +1,4 @@
-﻿namespace MauiTrainApp.Infrastructure.Interfaces
+namespace MauiTrainApp.Infrastructure.Interfaces
 {
     internal interface IDbRecord
     {

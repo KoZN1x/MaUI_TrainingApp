@@ -21,8 +21,6 @@ internal sealed class RemovePerformedExerciseSetCommandHandler
     {
         var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
-        workout.EnsureInProgress();
-
         workout.RemoveExerciseSet(command.ExerciseSetId);
 
         await _workouts.UpdateAsync(workout, cancellationToken);

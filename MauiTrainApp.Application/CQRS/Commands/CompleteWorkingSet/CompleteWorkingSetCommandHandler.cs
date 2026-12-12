@@ -23,7 +23,7 @@ internal sealed class CompleteWorkingSetCommandHandler
     {
         var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
-        var exerciseSet = workout.GetExerciseSet(command.ExerciseSetId);
+        var exerciseSet = workout.GetEditableExerciseSet(command.ExerciseSetId);
 
         if (command.Reps is not null && command.Weight is not null)
         {
@@ -31,7 +31,7 @@ internal sealed class CompleteWorkingSetCommandHandler
         }
         else if (command.Reps is not null || command.Weight is not null)
         {
-            throw new InvariantException("Reps and weight go together");
+            throw new InvariantException(ErrorCodes.RepsAndWeightTogether);
         }
 
         exerciseSet.CompleteWorkingSet(command.WorkingSetIndex);

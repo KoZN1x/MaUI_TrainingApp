@@ -27,7 +27,7 @@ internal sealed class CreateExerciseCommandHandler : ICommandHandler<CreateExerc
 
         if (await _exerciseReader.ExistsWithNameAsync(exercise.Name, cancellationToken))
         {
-            throw new InvariantException($"Exercise '{exercise.Name}' already exists");
+            throw new InvariantException(ErrorCodes.ExerciseAlreadyExists, exercise.Name);
         }
 
         await _exercises.AddAsync(exercise, cancellationToken);

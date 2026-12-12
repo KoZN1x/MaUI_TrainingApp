@@ -1,6 +1,7 @@
 using MauiTrainApp.Application.CQRS.Commands.AddPerformedExerciseSet;
 using MauiTrainApp.Application.CQRS.Commands.AddPerformedWorkingSet;
 using MauiTrainApp.Application.CQRS.Commands.AddPlannedExerciseSet;
+using MauiTrainApp.Application.CQRS.Commands.CloseAbandonedWorkouts;
 using MauiTrainApp.Application.CQRS.Commands.CompleteExerciseSet;
 using MauiTrainApp.Application.CQRS.Commands.CompleteWorkout;
 using MauiTrainApp.Application.CQRS.Commands.CompleteWorkingSet;
@@ -67,6 +68,7 @@ namespace MauiTrainApp.Application.DI
                     .AddCommand<UpdatePerformedWorkingSetCommand, UpdatePerformedWorkingSetResult, UpdatePerformedWorkingSetCommandHandler>()
                     .AddCommand<UpdateExerciseCommand, UpdateExerciseResult, UpdateExerciseCommandHandler>()
                     .AddCommand<CompleteWorkoutCommand, CompleteWorkoutResult, CompleteWorkoutCommandHandler>()
+                    .AddCommand<CloseAbandonedWorkoutsCommand, CloseAbandonedWorkoutsResult, CloseAbandonedWorkoutsCommandHandler>()
                     .AddCommand<RenameTrainingPlanCommand, RenameTrainingPlanResult, RenameTrainingPlanCommandHandler>()
                     .AddCommand<SetTrainingPlanScheduleCommand, SetTrainingPlanScheduleResult, SetTrainingPlanScheduleCommandHandler>()
                     .AddCommand<AddPlannedExerciseSetCommand, AddPlannedExerciseSetResult, AddPlannedExerciseSetCommandHandler>()

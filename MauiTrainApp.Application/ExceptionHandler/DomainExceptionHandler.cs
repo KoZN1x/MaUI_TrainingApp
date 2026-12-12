@@ -7,11 +7,11 @@ internal sealed class DomainExceptionHandler : IExceptionHandler
 {
     public bool CanHandle(Exception exception)
     {
-        return exception is InvariantException or ArgumentException;
+        return exception is InvariantException;
     }
 
     public AppException Handle(Exception exception)
     {
-        return new ValidationException(exception.Message, exception);
+        return new ValidationException((InvariantException)exception);
     }
 }

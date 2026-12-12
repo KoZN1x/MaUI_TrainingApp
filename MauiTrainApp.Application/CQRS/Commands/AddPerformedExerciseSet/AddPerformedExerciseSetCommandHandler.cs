@@ -30,16 +30,14 @@ internal sealed class AddPerformedExerciseSetCommandHandler
     {
         if (command.Sets is < MinimumSets or > MaximumSets)
         {
-            throw new InvariantException($"Sets count {command.Sets} is out of range");
+            throw new InvariantException(ErrorCodes.SetsCountOutOfRange, command.Sets);
         }
 
         var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
-        workout.EnsureInProgress();
-
         if (workout.ExerciseSets.Any(x => x.Exercise.Id == command.ExerciseId))
         {
-            throw new InvariantException("Exercise is already a part of the workout");
+            throw new InvariantException(ErrorCodes.ExerciseAlreadyInWorkout);
         }
 
         var exercise = await _exercises.GetRequiredAsync(command.ExerciseId, cancellationToken);

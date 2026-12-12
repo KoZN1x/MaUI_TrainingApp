@@ -19,7 +19,7 @@ internal sealed class GetWorkoutsQueryHandler : IQueryHandler<GetWorkoutsQuery, 
     {
         if (query.From is { } from && query.To is { } to && to < from)
         {
-            throw new InvariantException("Period end couldn't be earlier than its start");
+            throw new InvariantException(ErrorCodes.PeriodEndBeforeStart);
         }
 
         return new GetWorkoutsResult(query switch

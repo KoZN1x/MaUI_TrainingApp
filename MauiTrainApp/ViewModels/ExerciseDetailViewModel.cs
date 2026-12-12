@@ -1,3 +1,4 @@
+using MauiTrainApp.Localization;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -160,9 +161,9 @@ namespace MauiTrainApp.ViewModels
             return RunAsync(async token =>
             {
                 var confirmed = await _dialogs.ConfirmAsync(
-                    "Удалить упражнение?",
-                    $"«{Name}» исчезнет из каталога. Упражнение, входящее в план или проведённую тренировку, удалить нельзя.",
-                    "Удалить");
+                    AppText.DeleteExerciseTitle,
+                    AppText.DeleteExerciseMessage(Name),
+                    AppText.DeleteAction);
 
                 if (!confirmed)
                 {

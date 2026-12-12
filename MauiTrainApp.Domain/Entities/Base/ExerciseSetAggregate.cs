@@ -24,11 +24,13 @@ namespace MauiTrainApp.Domain.Entities.Base
 
         public void AddExerciseSet(ExerciseSet exerciseSet)
         {
+            EnsureEditable();
+
             ArgumentNullException.ThrowIfNull(exerciseSet);
 
             if (_exerciseSets.Contains(exerciseSet))
             {
-                throw new InvariantException($"Exercise set '{exerciseSet.Id}' is already in the collection");
+                throw new InvariantException(ErrorCodes.ExerciseSetAlreadyAdded, exerciseSet.Id);
             }
 
             _exerciseSets.Add(exerciseSet);
@@ -45,6 +47,8 @@ namespace MauiTrainApp.Domain.Entities.Base
 
         public void RemoveExerciseSet(Guid exerciseSetId)
         {
+            EnsureEditable();
+
             var index = IndexOf(exerciseSetId);
 
             _exerciseSets.RemoveAt(index);
@@ -54,9 +58,11 @@ namespace MauiTrainApp.Domain.Entities.Base
 
         public void MoveExerciseSet(Guid exerciseSetId, int newIndex)
         {
+            EnsureEditable();
+
             if (newIndex < 0 || newIndex >= _exerciseSets.Count)
             {
-                throw new InvariantException($"Exercise set index {newIndex} is out of range");
+                throw new InvariantException(ErrorCodes.ExerciseSetIndexOutOfRange, newIndex);
             }
 
             var index = IndexOf(exerciseSetId);
@@ -77,11 +83,24 @@ namespace MauiTrainApp.Domain.Entities.Base
         public ExerciseSet GetExerciseSet(Guid exerciseSetId)
         {
             return _exerciseSets.FirstOrDefault(x => x.Id == exerciseSetId)
-                ?? throw new InvariantException($"Exercise set '{exerciseSetId}' is not a part of the {GetType().Name}");
+                ?? throw new InvariantException(ErrorCodes.ExerciseSetNotFound, exerciseSetId, GetType().Name);
+        }
+
+        public ExerciseSet GetEditableExerciseSet(Guid exerciseSetId)
+        {
+            EnsureEditable();
+
+            return GetExerciseSet(exerciseSetId);
+        }
+
+        protected virtual void EnsureEditable()
+        {
         }
 
         public void ReplaceExerciseSets(IEnumerable<ExerciseSet> exerciseSets)
         {
+            EnsureEditable();
+
             ArgumentNullException.ThrowIfNull(exerciseSets);
 
             _exerciseSets.Clear();
@@ -98,7 +117,7 @@ namespace MauiTrainApp.Domain.Entities.Base
 
                 if (_exerciseSets.Contains(exerciseSet))
                 {
-                    throw new InvariantException($"Exercise set '{exerciseSet.Id}' is duplicated in the collection");
+                    throw new InvariantException(ErrorCodes.ExerciseSetDuplicated, exerciseSet.Id);
                 }
 
                 _exerciseSets.Add(exerciseSet);
@@ -111,7 +130,7 @@ namespace MauiTrainApp.Domain.Entities.Base
 
             if (index < 0)
             {
-                throw new InvariantException($"Exercise set '{exerciseSetId}' was not found in the collection");
+                throw new InvariantException(ErrorCodes.ExerciseSetNotFound, exerciseSetId, GetType().Name);
             }
 
             return index;

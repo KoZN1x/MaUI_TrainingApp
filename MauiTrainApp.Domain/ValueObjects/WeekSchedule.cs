@@ -32,7 +32,7 @@ namespace MauiTrainApp.Domain.ValueObjects
         {
             if (mask < 0 || mask > FullWeek)
             {
-                throw new InvariantException($"Week schedule mask {mask} is out of range");
+                throw new InvariantException(ErrorCodes.WeekScheduleMaskOutOfRange, mask);
             }
 
             return new WeekSchedule((byte)mask);
@@ -78,7 +78,7 @@ namespace MauiTrainApp.Domain.ValueObjects
         {
             if (day < DayOfWeek.Sunday || day > DayOfWeek.Saturday)
             {
-                throw new InvariantException($"Day of week {day} is not supported");
+                throw new InvariantException(ErrorCodes.DayOfWeekUnsupported, day);
             }
 
             return 1 << (int)day;

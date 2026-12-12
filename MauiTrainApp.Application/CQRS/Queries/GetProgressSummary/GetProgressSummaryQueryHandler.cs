@@ -20,7 +20,7 @@ internal sealed class GetProgressSummaryQueryHandler
     {
         if (query.To < query.From)
         {
-            throw new InvariantException("Progress period end couldn't be earlier than its start");
+            throw new InvariantException(ErrorCodes.PeriodEndBeforeStart);
         }
 
         return new GetProgressSummaryResult(
