@@ -1,12 +1,20 @@
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using MauiTrainApp.Application.CQRS.Queries.GetWeeklyVolume;
+using MauiTrainApp.Application.DI;
+using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Enums;
+using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Domain.ReadModels;
 using MauiTrainApp.Infrastructure.Database;
+using MauiTrainApp.Infrastructure.DI;
 using MauiTrainApp.Infrastructure.Repositories.Read;
 using MauiTrainApp.Tests.Common;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace MauiTrainApp.Tests.Application;
@@ -181,6 +189,37 @@ public class ProgressSummaryTests : IDisposable
         var progress = await _progress.GetExerciseProgressAsync(squat.Id);
 
         Assert.Equal("Leg day", Assert.Single(progress!.TrainingPlanNames));
+    }
+
+    [Fact]
+    public async Task GetWeeklyVolume_RejectsAnInvertedPeriod()
+    {
+        var databasePath = Path.Combine(Path.GetTempPath(), $"mauitrain-{Guid.NewGuid():N}.db");
+
+        await using var provider = new ServiceCollection()
+            .AddInfrastructure(databasePath)
+            .AddApplication()
+            .BuildServiceProvider();
+
+        try
+        {
+            await provider.MigrateDatabaseAsync();
+
+            var sender = provider.CreateScope().ServiceProvider.GetRequiredService<ISender>();
+
+            await Assert.ThrowsAsync<ValidationException>(
+                () => sender.QueryAsync(new GetWeeklyVolumeQuery(Monday.AddDays(6), Monday)));
+        }
+        finally
+        {
+            await provider.DisposeAsync();
+            SqliteConnection.ClearAllPools();
+
+            foreach (var file in Directory.GetFiles(Path.GetTempPath(), $"{Path.GetFileName(databasePath)}*"))
+            {
+                File.Delete(file);
+            }
+        }
     }
 
     private async Task AddWorkoutAsync(Exercise exercise, DateOnly day, double weight, byte reps = 10)

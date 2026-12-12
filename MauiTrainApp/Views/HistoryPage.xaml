@@ -44,10 +44,17 @@
             IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
             IsVisible="{Binding IsEmpty, Converter={StaticResource InvertedBool}}">
 
-            <ScrollView>
-                <VerticalStackLayout Padding="{StaticResource Space6}" Spacing="{StaticResource Space6}">
+            <CollectionView IsGrouped="True" ItemsSource="{Binding Months}">
 
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource Space3}">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout ItemSpacing="{StaticResource Space3}" Orientation="Vertical" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.Header>
+                    <Grid
+                        Padding="17,17,17,0"
+                        ColumnDefinitions="*,*,*"
+                        ColumnSpacing="{StaticResource Space3}">
                         <controls:StatTile Caption="Тренировок" Value="{Binding WorkoutCountText}" />
                         <controls:StatTile
                             Grid.Column="1"
@@ -58,72 +65,63 @@
                             Caption="В среднем"
                             Value="{Binding AverageDurationText}" />
                     </Grid>
+                </CollectionView.Header>
 
-                    <VerticalStackLayout
-                        BindableLayout.ItemsSource="{Binding Months}"
-                        Spacing="{StaticResource Space6}">
-                        <BindableLayout.ItemTemplate>
-                            <DataTemplate x:DataType="items:WorkoutMonthViewModel">
-                                <VerticalStackLayout Spacing="{StaticResource Space3}">
+                <CollectionView.GroupHeaderTemplate>
+                    <DataTemplate x:DataType="items:WorkoutMonthViewModel">
+                        <Grid Padding="17,17,17,8" ColumnDefinitions="*,Auto">
+                            <Label Style="{StaticResource SectionCaption}" Text="{Binding Title}" />
+                            <Label
+                                Grid.Column="1"
+                                Style="{StaticResource Muted}"
+                                Text="{Binding SummaryText}" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.GroupHeaderTemplate>
 
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <Label Style="{StaticResource SectionCaption}" Text="{Binding Title}" />
-                                        <Label
-                                            Grid.Column="1"
-                                            Style="{StaticResource Muted}"
-                                            Text="{Binding SummaryText}" />
-                                    </Grid>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="items:WorkoutRowViewModel">
+                        <Border Margin="17,0" Style="{StaticResource Card}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:HistoryViewModel}}, Path=OpenWorkoutCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Space4}">
 
-                                    <VerticalStackLayout
-                                        BindableLayout.ItemsSource="{Binding Workouts}"
-                                        Spacing="{StaticResource Space3}">
-                                        <BindableLayout.ItemTemplate>
-                                            <DataTemplate x:DataType="items:WorkoutRowViewModel">
-                                                <Border Style="{StaticResource Card}">
-                                                    <Border.GestureRecognizers>
-                                                        <TapGestureRecognizer
-                                                            Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:HistoryViewModel}}, Path=OpenWorkoutCommand}"
-                                                            CommandParameter="{Binding .}" />
-                                                    </Border.GestureRecognizers>
-                                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Space4}">
+                                <Label
+                                    Grid.Column="0"
+                                    HorizontalTextAlignment="Center"
+                                    Style="{StaticResource Muted}"
+                                    Text="{Binding DayShortText}"
+                                    VerticalOptions="Center"
+                                    WidthRequest="44" />
 
-                                                        <Label
-                                                            Grid.Column="0"
-                                                            HorizontalTextAlignment="Center"
-                                                            Style="{StaticResource Muted}"
-                                                            Text="{Binding DayShortText}"
-                                                            VerticalOptions="Center"
-                                                            WidthRequest="44" />
-
-                                                        <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource Space1}">
-                                                            <Label Text="{Binding Title}" />
-                                                            <Label Style="{StaticResource Muted}" Text="{Binding MetaText}" />
-                                                        </VerticalStackLayout>
-
-                                                        <controls:TagChip
-                                                            Grid.Column="2"
-                                                            Kind="{Binding TagKind}"
-                                                            Text="{Binding TagText}"
-                                                            VerticalOptions="Center" />
-
-                                                    </Grid>
-                                                </Border>
-                                            </DataTemplate>
-                                        </BindableLayout.ItemTemplate>
-                                    </VerticalStackLayout>
-
+                                <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource Space1}">
+                                    <Label Text="{Binding Title}" />
+                                    <Label Style="{StaticResource Muted}" Text="{Binding MetaText}" />
                                 </VerticalStackLayout>
-                            </DataTemplate>
-                        </BindableLayout.ItemTemplate>
-                    </VerticalStackLayout>
 
+                                <controls:TagChip
+                                    Grid.Column="2"
+                                    Kind="{Binding TagKind}"
+                                    Text="{Binding TagText}"
+                                    VerticalOptions="Center" />
+
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.Footer>
                     <Button
+                        Margin="{StaticResource Space6}"
                         Command="{Binding SaveBackupCommand}"
                         Style="{StaticResource SecondaryButton}"
                         Text="Сохранить копию базы" />
+                </CollectionView.Footer>
 
-                </VerticalStackLayout>
-            </ScrollView>
+            </CollectionView>
 
         </RefreshView>
 

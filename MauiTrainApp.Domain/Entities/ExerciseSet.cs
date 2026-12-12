@@ -69,11 +69,34 @@ namespace MauiTrainApp.Domain.Entities
             SetUpdatedTime();
         }
 
-        public void UpdateWorkingSet(int index, WorkingSet workingSet)
+        public void UpdateWorkingSet(int index, byte reps, double weight)
         {
-            _workingSets[EnsureIndex(index)] = workingSet;
+            var current = _workingSets[EnsureIndex(index)];
+
+            _workingSets[index] = current with
+            {
+                RepScheme = new RepScheme { Reps = reps, Weight = weight }
+            };
 
             SetUpdatedTime();
+        }
+
+        public int RepeatLastWorkingSet(byte fallbackReps)
+        {
+            var last = _workingSets.LastOrDefault();
+
+            _workingSets.Add(new WorkingSet
+            {
+                RepScheme = new RepScheme
+                {
+                    Reps = last.RepScheme.Reps == 0 ? fallbackReps : last.RepScheme.Reps,
+                    Weight = last.RepScheme.Weight
+                }
+            });
+
+            SetUpdatedTime();
+
+            return _workingSets.Count - 1;
         }
 
         public void CompleteWorkingSet(int index)

@@ -76,7 +76,6 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
             CancellationToken cancellationToken = default)
         {
             var candidates = await Project(Query.Where(x => x.WorkoutDay == day && x.DurationSeconds == null))
-                .Take(SameDayCandidates)
                 .ToListAsync(cancellationToken);
 
             return candidates

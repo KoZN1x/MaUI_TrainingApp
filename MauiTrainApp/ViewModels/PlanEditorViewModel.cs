@@ -13,13 +13,11 @@ using MauiTrainApp.Application.CQRS.Queries.GetExercises;
 using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlanDetails;
 using MauiTrainApp.Domain.ValueObjects;
 using MauiTrainApp.Formatting;
-using MauiTrainApp.ExceptionHandler.Interfaces;
 using MauiTrainApp.Navigation;
 using MauiTrainApp.Navigation.Interfaces;
 using MauiTrainApp.Services.Interfaces;
 using MauiTrainApp.ViewModels.Base;
 using MauiTrainApp.ViewModels.Items;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Controls;
 
 namespace MauiTrainApp.ViewModels
@@ -65,12 +63,11 @@ namespace MauiTrainApp.ViewModels
         private bool _isEmpty = true;
 
         public PlanEditorViewModel(
-            IServiceScopeFactory scopeFactory,
-            IExceptionPresenter exceptionPresenter,
+            ViewModelServices services,
             INavigator navigator,
             IDialogService dialogs,
             IAppSettings settings)
-            : base(scopeFactory, exceptionPresenter)
+            : base(services)
         {
             _navigator = navigator;
             _dialogs = dialogs;
@@ -101,7 +98,7 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
-                _allExercises = [.. (await QueryAsync(new GetExercisesQuery(), token))
+                _allExercises = [.. (await QueryAsync(new GetExercisesQuery(WithBestResults: false), token))
                     .Exercises
                     .Select(ExerciseRowViewModel.From)];
 
@@ -157,12 +154,18 @@ namespace MauiTrainApp.ViewModels
             IsPicking = false;
         }
 
-        [RelayCommand]
-        private Task PickExerciseAsync(ExerciseRowViewModel exercise, CancellationToken cancellationToken)
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private Task PickExerciseAsync(ExerciseRowViewModel exercise)
         {
+            IsPicking = false;
+
             return RunAsync(async token =>
             {
-                IsPicking = false;
+                // The picker hides exercises already in the plan; a second tap on the same row must not add it twice.
+                if (Exercises.Any(x => x.ExerciseId == exercise.Id))
+                {
+                    return;
+                }
 
                 if (_trainingPlanId is { } trainingPlanId)
                 {
@@ -195,14 +198,19 @@ namespace MauiTrainApp.ViewModels
                 }
 
                 Refresh();
-            }, cancellationToken);
+            }, CancellationToken.None);
         }
 
-        [RelayCommand]
-        private Task RemoveExerciseAsync(PlannedExerciseViewModel exercise, CancellationToken cancellationToken)
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private Task RemoveExerciseAsync(PlannedExerciseViewModel exercise)
         {
             return RunAsync(async token =>
             {
+                if (!Exercises.Contains(exercise))
+                {
+                    return;
+                }
+
                 if (_trainingPlanId is { } trainingPlanId && exercise.ExerciseSetId is { } exerciseSetId)
                 {
                     await SendAsync(new RemovePlannedExerciseSetCommand(trainingPlanId, exerciseSetId), token);
@@ -211,46 +219,51 @@ namespace MauiTrainApp.ViewModels
                 Exercises.Remove(exercise);
 
                 Refresh();
-            }, cancellationToken);
+            }, CancellationToken.None);
         }
 
-        [RelayCommand]
-        private Task IncreaseSetsAsync(PlannedExerciseViewModel exercise, CancellationToken cancellationToken) =>
-            ChangeAsync(exercise, setsDelta: 1, repsDelta: 0, weightDelta: 0, cancellationToken);
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private Task IncreaseSetsAsync(PlannedExerciseViewModel exercise) =>
+            ChangeAsync(exercise, setsDelta: 1, repsDelta: 0, weightDelta: 0, CancellationToken.None);
 
-        [RelayCommand]
-        private Task DecreaseSetsAsync(PlannedExerciseViewModel exercise, CancellationToken cancellationToken) =>
-            ChangeAsync(exercise, setsDelta: -1, repsDelta: 0, weightDelta: 0, cancellationToken);
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private Task DecreaseSetsAsync(PlannedExerciseViewModel exercise) =>
+            ChangeAsync(exercise, setsDelta: -1, repsDelta: 0, weightDelta: 0, CancellationToken.None);
 
-        [RelayCommand]
-        private Task IncreaseRepsAsync(PlannedExerciseViewModel exercise, CancellationToken cancellationToken) =>
-            ChangeAsync(exercise, setsDelta: 0, repsDelta: 1, weightDelta: 0, cancellationToken);
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private Task IncreaseRepsAsync(PlannedExerciseViewModel exercise) =>
+            ChangeAsync(exercise, setsDelta: 0, repsDelta: 1, weightDelta: 0, CancellationToken.None);
 
-        [RelayCommand]
-        private Task DecreaseRepsAsync(PlannedExerciseViewModel exercise, CancellationToken cancellationToken) =>
-            ChangeAsync(exercise, setsDelta: 0, repsDelta: -1, weightDelta: 0, cancellationToken);
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private Task DecreaseRepsAsync(PlannedExerciseViewModel exercise) =>
+            ChangeAsync(exercise, setsDelta: 0, repsDelta: -1, weightDelta: 0, CancellationToken.None);
 
-        [RelayCommand]
-        private Task IncreaseWeightAsync(PlannedExerciseViewModel exercise, CancellationToken cancellationToken) =>
-            ChangeAsync(exercise, setsDelta: 0, repsDelta: 0, _settings.WeightStep, cancellationToken);
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private Task IncreaseWeightAsync(PlannedExerciseViewModel exercise) =>
+            ChangeAsync(exercise, setsDelta: 0, repsDelta: 0, _settings.WeightStep, CancellationToken.None);
 
-        [RelayCommand]
-        private Task DecreaseWeightAsync(PlannedExerciseViewModel exercise, CancellationToken cancellationToken) =>
-            ChangeAsync(exercise, setsDelta: 0, repsDelta: 0, -_settings.WeightStep, cancellationToken);
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private Task DecreaseWeightAsync(PlannedExerciseViewModel exercise) =>
+            ChangeAsync(exercise, setsDelta: 0, repsDelta: 0, -_settings.WeightStep, CancellationToken.None);
 
-        [RelayCommand]
-        private Task MoveExerciseUpAsync(PlannedExerciseViewModel exercise, CancellationToken cancellationToken) =>
-            MoveAsync(exercise, -1, cancellationToken);
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private Task MoveExerciseUpAsync(PlannedExerciseViewModel exercise) =>
+            MoveToAsync(exercise, () => Exercises.IndexOf(exercise) - 1, CancellationToken.None);
 
-        [RelayCommand]
-        private Task MoveExerciseDownAsync(PlannedExerciseViewModel exercise, CancellationToken cancellationToken) =>
-            MoveAsync(exercise, 1, cancellationToken);
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private Task MoveExerciseDownAsync(PlannedExerciseViewModel exercise) =>
+            MoveToAsync(exercise, () => Exercises.IndexOf(exercise) + 1, CancellationToken.None);
 
-        [RelayCommand]
-        private Task ToggleScheduleDayAsync(ScheduleDayViewModel day, CancellationToken cancellationToken)
+        [RelayCommand(AllowConcurrentExecutions = true)]
+        private Task ToggleScheduleDayAsync(ScheduleDayViewModel day)
         {
             return RunAsync(async token =>
             {
+                if (!Schedule.Contains(day))
+                {
+                    return;
+                }
+
                 IReadOnlyCollection<DayOfWeek> days =
                     [.. Schedule.Where(x => x.IsSelected ^ ReferenceEquals(x, day)).Select(x => x.Day)];
 
@@ -262,34 +275,41 @@ namespace MauiTrainApp.ViewModels
                 day.IsSelected = !day.IsSelected;
 
                 RefreshScheduleText();
-            }, cancellationToken);
+            }, CancellationToken.None);
         }
 
-        [RelayCommand]
+        [RelayCommand(AllowConcurrentExecutions = true)]
         private async Task EditPlannedExerciseAsync(
-            PlannedExerciseViewModel exercise,
-            CancellationToken cancellationToken)
+            PlannedExerciseViewModel exercise)
         {
-            var (sets, reps, weight) = Pending(exercise);
-
-            if (sets == exercise.Sets
-                && reps == exercise.Reps
-                && Math.Abs(weight - exercise.Weight) < double.Epsilon)
-            {
-                exercise.SyncInputs();
-
-                return;
-            }
-
             await RunAsync(async token =>
             {
-                if (await PersistAsync(exercise, sets, reps, weight, token))
+                if (!Exercises.Contains(exercise))
                 {
-                    Refresh();
+                    return;
                 }
-            }, cancellationToken);
 
-            exercise.SyncInputs();
+                try
+                {
+                    var (sets, reps, weight) = Pending(exercise);
+
+                    if (sets == exercise.Sets
+                        && reps == exercise.Reps
+                        && Math.Abs(weight - exercise.Weight) < double.Epsilon)
+                    {
+                        return;
+                    }
+
+                    if (await PersistAsync(exercise, sets, reps, weight, token))
+                    {
+                        Refresh();
+                    }
+                }
+                finally
+                {
+                    exercise.SyncInputs();
+                }
+            }, CancellationToken.None);
         }
 
         [RelayCommand]
@@ -362,6 +382,12 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
+                // A removed or reloaded item must not be written: the server no longer knows its exercise set.
+                if (!Exercises.Contains(exercise))
+                {
+                    return;
+                }
+
                 var (pendingSets, pendingReps, pendingWeight) = Pending(exercise);
 
                 var sets = Math.Clamp(pendingSets + setsDelta, MinimumSets, MaximumSets);
@@ -414,22 +440,17 @@ namespace MauiTrainApp.ViewModels
         }
 
         public Task DropExerciseAsync(PlannedExerciseViewModel dragged, PlannedExerciseViewModel target) =>
-            MoveToAsync(dragged, Exercises.IndexOf(target), CancellationToken.None);
-
-        private Task MoveAsync(
-            PlannedExerciseViewModel exercise,
-            int offset,
-            CancellationToken cancellationToken) =>
-            MoveToAsync(exercise, Exercises.IndexOf(exercise) + offset, cancellationToken);
+            MoveToAsync(dragged, () => Exercises.IndexOf(target), CancellationToken.None);
 
         private Task MoveToAsync(
             PlannedExerciseViewModel exercise,
-            int newIndex,
+            Func<int> targetIndex,
             CancellationToken cancellationToken)
         {
             return RunAsync(async token =>
             {
                 var index = Exercises.IndexOf(exercise);
+                var newIndex = targetIndex();
 
                 if (index < 0 || newIndex < 0 || newIndex >= Exercises.Count || index == newIndex)
                 {

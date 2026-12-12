@@ -1,16 +1,13 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MauiTrainApp.Application.CQRS.Commands.CreateExercise;
 using MauiTrainApp.Application.CQRS.Queries.GetExercises;
 using MauiTrainApp.Converters;
 using MauiTrainApp.Domain.Enums;
-using MauiTrainApp.ExceptionHandler.Interfaces;
 using MauiTrainApp.Navigation.Interfaces;
 using MauiTrainApp.Startup;
 using MauiTrainApp.ViewModels.Base;
 using MauiTrainApp.ViewModels.Items;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace MauiTrainApp.ViewModels
 {
@@ -39,6 +36,9 @@ namespace MauiTrainApp.ViewModels
         private bool _isEmpty;
 
         [ObservableProperty]
+        private IReadOnlyList<ExerciseRowViewModel> _exercises = [];
+
+        [ObservableProperty]
         private bool _isCreating;
 
         [ObservableProperty]
@@ -51,11 +51,10 @@ namespace MauiTrainApp.ViewModels
         private string _newMuscleName = string.Empty;
 
         public ExercisesViewModel(
-            IServiceScopeFactory scopeFactory,
-            IExceptionPresenter exceptionPresenter,
+            ViewModelServices services,
             AppStartup startup,
             INavigator navigator)
-            : base(scopeFactory, exceptionPresenter)
+            : base(services)
         {
             _startup = startup;
             _navigator = navigator;
@@ -73,15 +72,13 @@ namespace MauiTrainApp.ViewModels
             NewMuscleName = MuscleGroupConverter.ToName(MuscleGroup.Other);
         }
 
-        public ObservableCollection<ExerciseRowViewModel> Exercises { get; } = [];
-
-        public ObservableCollection<MuscleFilterViewModel> Filters { get; }
+        public List<MuscleFilterViewModel> Filters { get; }
 
         public IReadOnlyList<string> MuscleNames { get; }
 
         public override Task AppearingAsync(CancellationToken cancellationToken = default)
         {
-            return LoadCommand.ExecuteAsync(null);
+            return IsStale ? LoadCommand.ExecuteAsync(null) : Task.CompletedTask;
         }
 
         partial void OnSearchTermChanged(string value) => ApplyFilters();
@@ -91,6 +88,8 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
+                var stamp = CaptureStamp();
+
                 await _startup.EnsureReadyAsync();
 
                 var result = await QueryAsync(new GetExercisesQuery(), token);
@@ -98,6 +97,7 @@ namespace MauiTrainApp.ViewModels
                 _allExercises = [.. result.Exercises.Select(ExerciseRowViewModel.From)];
 
                 ApplyFilters();
+                MarkLoaded(stamp);
             }, cancellationToken);
         }
 
@@ -146,11 +146,14 @@ namespace MauiTrainApp.ViewModels
 
                 IsCreating = false;
 
+                var stamp = CaptureStamp();
+
                 var result = await QueryAsync(new GetExercisesQuery(), token);
 
                 _allExercises = [.. result.Exercises.Select(ExerciseRowViewModel.From)];
 
                 ApplyFilters();
+                MarkLoaded(stamp);
             }, cancellationToken);
         }
 
@@ -161,16 +164,11 @@ namespace MauiTrainApp.ViewModels
 
             var filtered = _allExercises
                 .Where(x => muscleGroup is null || x.MuscleGroup == muscleGroup)
-                .Where(x => term.Length == 0 || x.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase));
+                .Where(x => term.Length == 0 || x.Name.Contains(term, StringComparison.CurrentCultureIgnoreCase))
+                .ToList();
 
-            Exercises.Clear();
-
-            foreach (var exercise in filtered)
-            {
-                Exercises.Add(exercise);
-            }
-
-            IsEmpty = Exercises.Count == 0;
+            Exercises = filtered;
+            IsEmpty = filtered.Count == 0;
         }
 
         private static MuscleGroup ToMuscleGroup(string name) =>

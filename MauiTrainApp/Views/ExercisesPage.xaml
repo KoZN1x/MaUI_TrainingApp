@@ -49,35 +49,36 @@
             Text="Ничего не нашлось"
             VerticalOptions="Center" />
 
-        <ScrollView Grid.Row="2">
-            <VerticalStackLayout
-                Padding="17,11"
-                BindableLayout.ItemsSource="{Binding Exercises}"
-                Spacing="{StaticResource Space3}">
-                <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="items:ExerciseRowViewModel">
-                        <Border Style="{StaticResource Card}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ExercisesViewModel}}, Path=OpenExerciseCommand}"
-                                    CommandParameter="{Binding .}" />
-                            </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space3}">
-                                <VerticalStackLayout Spacing="{StaticResource Space1}">
-                                    <Label Text="{Binding Name}" />
-                                    <Label Style="{StaticResource Muted}" Text="{Binding BestResultText}" />
-                                </VerticalStackLayout>
-                                <controls:TagChip
-                                    Grid.Column="1"
-                                    Kind="Outline"
-                                    Text="{Binding MuscleName}"
-                                    VerticalOptions="Center" />
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </BindableLayout.ItemTemplate>
-            </VerticalStackLayout>
-        </ScrollView>
+        <CollectionView
+            Grid.Row="2"
+            Margin="0,11"
+            ItemsSource="{Binding Exercises}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout ItemSpacing="{StaticResource Space3}" Orientation="Vertical" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="items:ExerciseRowViewModel">
+                    <Border Margin="17,0" Style="{StaticResource Card}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ExercisesViewModel}}, Path=OpenExerciseCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space3}">
+                            <VerticalStackLayout Spacing="{StaticResource Space1}">
+                                <Label Text="{Binding Name}" />
+                                <Label Style="{StaticResource Muted}" Text="{Binding BestResultText}" />
+                            </VerticalStackLayout>
+                            <controls:TagChip
+                                Grid.Column="1"
+                                Kind="Outline"
+                                Text="{Binding MuscleName}"
+                                VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
 
         <Button
             Grid.Row="3"

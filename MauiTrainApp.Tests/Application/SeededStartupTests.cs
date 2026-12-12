@@ -7,7 +7,7 @@ using MauiTrainApp.Application.CQRS.Queries.GetExercises;
 using MauiTrainApp.Application.CQRS.Queries.GetNextTrainingPlan;
 using MauiTrainApp.Application.CQRS.Queries.GetProgressSummary;
 using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlanDetails;
-using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlans;
+using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlanOverviews;
 using MauiTrainApp.Application.CQRS.Queries.GetWorkouts;
 using MauiTrainApp.Application.DI;
 using MauiTrainApp.Core.CQRS.Interfaces;
@@ -69,7 +69,7 @@ public class SeededStartupTests : IAsyncLifetime
     {
         var sender = Sender();
 
-        var plans = await sender.QueryAsync(new GetTrainingPlansQuery());
+        var plans = await sender.QueryAsync(new GetTrainingPlanOverviewsQuery());
 
         Assert.NotEmpty(plans.TrainingPlans);
 

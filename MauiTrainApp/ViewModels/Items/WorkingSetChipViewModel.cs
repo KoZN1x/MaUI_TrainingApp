@@ -1,5 +1,6 @@
 using MauiTrainApp.Controls;
 using MauiTrainApp.Domain.ReadModels;
+using MauiTrainApp.Formatting;
 
 namespace MauiTrainApp.ViewModels.Items
 {
@@ -7,7 +8,7 @@ namespace MauiTrainApp.ViewModels.Items
     {
         public static WorkingSetChipViewModel From(WorkingSetReadModel workingSet)
         {
-            var weight = workingSet.Weight % 1 == 0 ? $"{workingSet.Weight:0}" : $"{workingSet.Weight:0.#}";
+            var weight = WeightText.Format(workingSet.Weight);
 
             return new WorkingSetChipViewModel(
                 $"{workingSet.Reps}×{weight}",

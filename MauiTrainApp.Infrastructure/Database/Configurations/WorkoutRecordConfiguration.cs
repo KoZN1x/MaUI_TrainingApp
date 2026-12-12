@@ -22,6 +22,8 @@ namespace MauiTrainApp.Infrastructure.Database.Configurations
 
             builder.Property(x => x.WorkoutDay)
                    .IsRequired();
+
+            builder.HasIndex(x => x.WorkoutDay);
         }
     }
 }

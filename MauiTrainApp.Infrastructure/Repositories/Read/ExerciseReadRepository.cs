@@ -27,6 +27,12 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
                 cancellationToken);
         }
 
+        public async Task<IReadOnlyCollection<ExerciseReadModel>> GetCatalogAsync(
+            CancellationToken cancellationToken = default)
+        {
+            return await Project(Query.OrderBy(x => x.Name)).ToListAsync(cancellationToken);
+        }
+
         public Task<bool> ExistsWithNameAsync(string name, CancellationToken cancellationToken = default)
         {
             return Query.AnyAsync(x => x.Name == name, cancellationToken);

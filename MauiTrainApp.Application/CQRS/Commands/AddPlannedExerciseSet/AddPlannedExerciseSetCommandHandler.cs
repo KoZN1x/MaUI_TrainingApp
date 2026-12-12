@@ -1,3 +1,4 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Exceptions;
@@ -29,11 +30,9 @@ internal sealed class AddPlannedExerciseSetCommandHandler
             throw new InvariantException("Planned exercise needs at least one working set");
         }
 
-        var trainingPlan = await _trainingPlans.GetByIdAsync(command.TrainingPlanId, cancellationToken)
-            ?? throw NotFoundException.For<TrainingPlan>(command.TrainingPlanId);
+        var trainingPlan = await _trainingPlans.GetRequiredAsync(command.TrainingPlanId, cancellationToken);
 
-        var exercise = await _exercises.GetByIdAsync(command.ExerciseId, cancellationToken)
-            ?? throw NotFoundException.For<Exercise>(command.ExerciseId);
+        var exercise = await _exercises.GetRequiredAsync(command.ExerciseId, cancellationToken);
 
         if (trainingPlan.ExerciseSets.Any(x => x.Exercise.Id == exercise.Id))
         {

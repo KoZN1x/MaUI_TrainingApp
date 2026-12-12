@@ -6,4 +6,6 @@ namespace MauiTrainApp.Application.CQRS.Commands.CompleteWorkingSet;
 public sealed record CompleteWorkingSetCommand(
     Guid WorkoutId,
     Guid ExerciseSetId,
-    int WorkingSetIndex) : ICommand<CompleteWorkingSetResult>;
+    int WorkingSetIndex,
+    byte? Reps = null,
+    double? Weight = null) : ICommand<CompleteWorkingSetResult>;

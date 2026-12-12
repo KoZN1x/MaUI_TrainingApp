@@ -1,3 +1,4 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Exceptions;
@@ -19,8 +20,7 @@ internal sealed class CompleteWorkoutCommandHandler
         CompleteWorkoutCommand command,
         CancellationToken cancellationToken = default)
     {
-        var workout = await _workouts.GetByIdAsync(command.WorkoutId, cancellationToken)
-            ?? throw NotFoundException.For<Workout>(command.WorkoutId);
+        var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
         if (workout.ExerciseSets.All(x => !x.WorkingSets.Any(workingSet => workingSet.IsCompleted)))
         {

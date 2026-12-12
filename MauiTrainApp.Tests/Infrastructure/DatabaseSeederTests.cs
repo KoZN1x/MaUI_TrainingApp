@@ -29,6 +29,27 @@ public class DatabaseSeederTests : IDisposable
     }
 
     [Fact]
+    public async Task Seed_CommitsOnce()
+    {
+        _database.Transactions.Clear();
+
+        await SeedAsync();
+
+        Assert.Equal(1, _database.Transactions.Commits);
+    }
+
+    [Fact]
+    public async Task Seed_SecondRun_CommitsOnce()
+    {
+        await SeedAsync();
+        _database.Transactions.Clear();
+
+        await SeedAsync();
+
+        Assert.Equal(1, _database.Transactions.Commits);
+    }
+
+    [Fact]
     public async Task Seed_FillsThursdayFullBodyPlanAsPlanned()
     {
         await SeedAsync();

@@ -21,6 +21,7 @@ internal sealed class TestDatabase : IDisposable
 
         var options = new DbContextOptionsBuilder<MauiTrainAppDbContext>()
             .UseSqlite(_connection)
+            .AddInterceptors(Commands, Transactions)
             .Options;
 
         Context = new MauiTrainAppDbContext(options);
@@ -37,6 +38,10 @@ internal sealed class TestDatabase : IDisposable
         WorkoutReader = new WorkoutReadRepository(Context);
         TrainingPlanReader = new TrainingPlanReadRepository(Context);
     }
+
+    public CommandRecorder Commands { get; } = new();
+
+    public TransactionRecorder Transactions { get; } = new();
 
     public MauiTrainAppDbContext Context { get; }
 

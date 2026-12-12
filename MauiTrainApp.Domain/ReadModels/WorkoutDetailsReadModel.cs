@@ -11,5 +11,17 @@ public sealed record WorkoutDetailsReadModel(
 {
     public double TotalVolume => ExerciseSets.Sum(x => x.CompletedVolume);
 
+    public TimeSpan ElapsedAt(DateTimeOffset now)
+    {
+        if (Duration is { } duration)
+        {
+            return duration;
+        }
+
+        var elapsed = now - StartedAt;
+
+        return elapsed < TimeSpan.Zero ? TimeSpan.Zero : elapsed;
+    }
+
     public bool IsCompleted => ExerciseSets.Count > 0 && ExerciseSets.All(x => x.IsCompleted);
 }

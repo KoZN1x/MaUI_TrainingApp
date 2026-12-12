@@ -1,0 +1,17 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+insert_final_newline = true
+
+[*.{cs,xaml}]
+indent_size = 4
+
+[*.{csproj,props,json,yml}]
+indent_size = 2
+
+[*.cs]
+# [ObservableProperty] stays on fields (see README, "MVVM via CommunityToolkit.Mvvm");
+# MVVMTK0045 is the known price of that decision.
+dotnet_diagnostic.MVVMTK0045.severity = none

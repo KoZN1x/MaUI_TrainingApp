@@ -1,3 +1,4 @@
+using MauiTrainApp.Domain.Extensions;
 using MauiTrainApp.Domain.Enums;
 using MauiTrainApp.Domain.Interfaces;
 using MauiTrainApp.Domain.ReadModels;
@@ -26,27 +27,48 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
         {
             var previousFrom = from.AddDays(-(to.DayNumber - from.DayNumber + 1));
 
-            var rows = await Workouts
-                .Where(x => x.WorkoutDay >= previousFrom && x.WorkoutDay <= to)
+            var all = await Workouts
+                .Where(x => x.WorkoutDay <= to)
                 .Select(x => new WorkoutVolumeRow(
                     x.WorkoutDay,
                     x.DurationSeconds,
                     x.ExerciseSets.Select(set => new MuscleWorkingSets(
+                        set.ExerciseRecordId,
                         set.Exercise.MuscleGroup,
                         set.WorkingSets)).ToList()))
                 .ToListAsync(cancellationToken);
 
+            var rows = all.Where(x => x.WorkoutDay >= previousFrom).ToList();
             var current = rows.Where(x => x.WorkoutDay >= from).ToList();
 
             return new ProgressSummaryReadModel(
                 current.Count,
                 current.Sum(CompletedVolume),
                 current.Sum(CompletedWorkingSetCount),
-                await CountRecordsAsync(from, to, cancellationToken),
+                CountRecords(all, from),
                 AverageDuration(current),
                 rows.Where(x => x.WorkoutDay < from).Sum(CompletedVolume),
                 WeeklyVolume(current, from, to),
                 MuscleVolume(current));
+        }
+
+        public async Task<IReadOnlyCollection<WeeklyVolumeReadModel>> GetWeeklyVolumeAsync(
+            DateOnly from,
+            DateOnly to,
+            CancellationToken cancellationToken = default)
+        {
+            var rows = await Workouts
+                .Where(x => x.WorkoutDay >= from && x.WorkoutDay <= to)
+                .Select(x => new WorkoutVolumeRow(
+                    x.WorkoutDay,
+                    x.DurationSeconds,
+                    x.ExerciseSets.Select(set => new MuscleWorkingSets(
+                        set.ExerciseRecordId,
+                        set.Exercise.MuscleGroup,
+                        set.WorkingSets)).ToList()))
+                .ToListAsync(cancellationToken);
+
+            return WeeklyVolume(rows, from, to);
         }
 
         public async Task<ExerciseProgressReadModel?> GetExerciseProgressAsync(
@@ -97,21 +119,12 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
                 sessions.Select(ToSession).Where(x => x.WorkingSets.Count > 0).ToList());
         }
 
-        private async Task<int> CountRecordsAsync(DateOnly from, DateOnly to, CancellationToken cancellationToken)
+        private static int CountRecords(IReadOnlyCollection<WorkoutVolumeRow> rows, DateOnly from)
         {
-            var rows = await Workouts
-                .Where(x => x.WorkoutDay <= to)
-                .Select(x => new ExerciseBestWorkout(
-                    x.WorkoutDay,
-                    x.ExerciseSets
-                        .Select(set => new ExerciseWorkingSets(set.ExerciseRecordId, set.WorkingSets))
-                        .ToList()))
-                .ToListAsync(cancellationToken);
-
             var sessions = rows
                 .SelectMany(workout => workout.ExerciseSets.Select(set => new
                 {
-                    set.ExerciseId,
+                    set.ExerciseRecordId,
                     workout.WorkoutDay,
                     BestWeight = set.WorkingSets
                         .Where(workingSet => workingSet.IsCompleted)
@@ -120,17 +133,17 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
                         .Max()
                 }))
                 .Where(x => x.BestWeight > 0)
-                .GroupBy(x => new { x.ExerciseId, x.WorkoutDay })
+                .GroupBy(x => new { x.ExerciseRecordId, x.WorkoutDay })
                 .Select(x => new
                 {
-                    x.Key.ExerciseId,
+                    x.Key.ExerciseRecordId,
                     x.Key.WorkoutDay,
                     BestWeight = x.Max(item => item.BestWeight)
                 });
 
             var records = 0;
 
-            foreach (var exercise in sessions.GroupBy(x => x.ExerciseId))
+            foreach (var exercise in sessions.GroupBy(x => x.ExerciseRecordId))
             {
                 var best = 0d;
                 var isFirstSession = true;
@@ -191,7 +204,7 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
         {
             var weeks = new List<WeeklyVolumeReadModel>();
 
-            for (var weekStart = StartOfWeek(from); weekStart <= to; weekStart = weekStart.AddDays(7))
+            for (var weekStart = from.StartOfWeek(); weekStart <= to; weekStart = weekStart.AddDays(7))
             {
                 var weekEnd = weekStart.AddDays(6);
                 var inWeek = rows.Where(x => x.WorkoutDay >= weekStart && x.WorkoutDay <= weekEnd).ToList();
@@ -200,13 +213,6 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
             }
 
             return weeks;
-        }
-
-        private static DateOnly StartOfWeek(DateOnly date)
-        {
-            var shift = ((int)date.DayOfWeek + 6) % 7;
-
-            return date.AddDays(-shift);
         }
 
         private static IReadOnlyCollection<MuscleVolumeReadModel> MuscleVolume(
@@ -230,13 +236,10 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
             int? DurationSeconds,
             ICollection<MuscleWorkingSets> ExerciseSets);
 
-        private sealed record MuscleWorkingSets(MuscleGroup MuscleGroup, ICollection<WorkingSet> WorkingSets);
-
-        private sealed record ExerciseBestWorkout(
-            DateOnly WorkoutDay,
-            ICollection<ExerciseWorkingSets> ExerciseSets);
-
-        private sealed record ExerciseWorkingSets(Guid ExerciseId, ICollection<WorkingSet> WorkingSets);
+        private sealed record MuscleWorkingSets(
+            Guid ExerciseRecordId,
+            MuscleGroup MuscleGroup,
+            ICollection<WorkingSet> WorkingSets);
 
         private sealed record ExerciseSessionRow(
             Guid WorkoutId,

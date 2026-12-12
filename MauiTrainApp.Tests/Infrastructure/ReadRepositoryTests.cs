@@ -68,6 +68,72 @@ public class ReadRepositoryTests : IDisposable
     }
 
     [Fact]
+    public async Task GetAllDetailsAsync_MatchesPerPlanDetailsInNameOrder()
+    {
+        var squat = await _database.ExercisesWrite.AddAsync(TestData.NewExercise());
+        var bench = await _database.ExercisesWrite.AddAsync(TestData.NewExercise("Bench press"));
+        await _database.TrainingPlansWrite.AddAsync(TestData.NewTrainingPlan(
+            "B day",
+            TestData.NewExerciseSet(squat, TestData.NewWorkingSet(5, 100), TestData.NewWorkingSet(3, 120)),
+            TestData.NewExerciseSet(bench)));
+        await _database.TrainingPlansWrite.AddAsync(TestData.NewTrainingPlan(
+            "A day",
+            TestData.NewExerciseSet(bench, TestData.NewWorkingSet(8, 60)),
+            TestData.NewExerciseSet(squat)));
+
+        var all = (await _database.TrainingPlanReader.GetAllDetailsAsync()).ToList();
+
+        Assert.Equal(["A day", "B day"], all.Select(x => x.Name));
+
+        foreach (var plan in all)
+        {
+            var expected = (await _database.TrainingPlanReader.GetByIdAsync(plan.Id))!;
+
+            Assert.Equal(expected.Id, plan.Id);
+            Assert.Equal(expected.Schedule, plan.Schedule);
+            Assert.Equal(expected.ExerciseSets.Select(x => x.Id), plan.ExerciseSets.Select(x => x.Id));
+            Assert.Equal(expected.ExerciseSets.Select(x => x.ExerciseName), plan.ExerciseSets.Select(x => x.ExerciseName));
+
+            foreach (var (expectedSet, actualSet) in expected.ExerciseSets.Zip(plan.ExerciseSets))
+            {
+                Assert.Equal(expectedSet.WorkingSets, actualSet.WorkingSets);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task GetAllDetailsAsync_ReadsInOneCommand()
+    {
+        var squat = await _database.ExercisesWrite.AddAsync(TestData.NewExercise());
+        await _database.TrainingPlansWrite.AddAsync(TestData.NewTrainingPlan("A", TestData.NewExerciseSet(squat)));
+        await _database.TrainingPlansWrite.AddAsync(TestData.NewTrainingPlan("B", TestData.NewExerciseSet(squat)));
+
+        _database.Commands.Clear();
+        await _database.TrainingPlanReader.GetAllDetailsAsync();
+
+        Assert.Equal(1, _database.Commands.Count("SELECT"));
+    }
+
+    [Fact]
+    public async Task GetCatalogAsync_SkipsBestResults()
+    {
+        var squat = await _database.ExercisesWrite.AddAsync(TestData.NewExercise());
+        var workout = await _database.WorkoutsWrite.AddAsync(new Workout(
+            TestData.WorkoutDay,
+            [TestData.NewExerciseSet(squat, TestData.NewWorkingSet(10, 60))]));
+        workout.ExerciseSets.Single().CompleteWorkingSet(0);
+        await _database.WorkoutsWrite.UpdateAsync(workout);
+
+        Assert.Equal(60, (await _database.ExerciseReader.GetAllAsync()).Single().BestWeight);
+
+        _database.Commands.Clear();
+        var catalog = await _database.ExerciseReader.GetCatalogAsync();
+
+        Assert.Equal(0, catalog.Single().BestWeight);
+        Assert.Equal(1, _database.Commands.Count("SELECT"));
+    }
+
+    [Fact]
     public async Task TrainingPlanDetails_ReturnNullWhenMissing()
     {
         Assert.Null(await _database.TrainingPlanReader.GetByIdAsync(Guid.NewGuid()));

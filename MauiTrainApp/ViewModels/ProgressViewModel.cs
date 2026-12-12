@@ -2,15 +2,15 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MauiTrainApp.Application.CQRS.Queries.GetProgressSummary;
+using MauiTrainApp.Application.CQRS.Queries.GetWeeklyVolume;
 using MauiTrainApp.Controls;
 using MauiTrainApp.Converters;
+using MauiTrainApp.Domain.Extensions;
 using MauiTrainApp.Domain.ReadModels;
-using MauiTrainApp.ExceptionHandler.Interfaces;
 using MauiTrainApp.Navigation.Interfaces;
 using MauiTrainApp.Startup;
 using MauiTrainApp.ViewModels.Base;
 using MauiTrainApp.ViewModels.Items;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace MauiTrainApp.ViewModels
 {
@@ -47,11 +47,10 @@ namespace MauiTrainApp.ViewModels
         private bool _hasData;
 
         public ProgressViewModel(
-            IServiceScopeFactory scopeFactory,
-            IExceptionPresenter exceptionPresenter,
+            ViewModelServices services,
             AppStartup startup,
             INavigator navigator)
-            : base(scopeFactory, exceptionPresenter)
+            : base(services)
         {
             _startup = startup;
             _navigator = navigator;
@@ -61,7 +60,7 @@ namespace MauiTrainApp.ViewModels
 
         public override Task AppearingAsync(CancellationToken cancellationToken = default)
         {
-            return LoadCommand.ExecuteAsync(null);
+            return IsStale ? LoadCommand.ExecuteAsync(null) : Task.CompletedTask;
         }
 
         [RelayCommand]
@@ -69,27 +68,35 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
+                var stamp = CaptureStamp();
+
                 await _startup.EnsureReadyAsync();
 
-                var today = DateOnly.FromDateTime(DateTime.Now);
+                var today = Today;
                 var periodStart = today.AddDays(-(SummaryDays - 1));
-                var chartStart = StartOfWeek(today).AddDays(-7 * (ChartWeeks - 1));
+                var chartStart = today.StartOfWeek().AddDays(-7 * (ChartWeeks - 1));
 
                 PeriodText = $"{WorkoutDayConverter.ToShortText(periodStart)} — {WorkoutDayConverter.ToShortText(today)}";
 
-                var summary = (await QueryAsync(new GetProgressSummaryQuery(periodStart, today), token)).Summary;
-                var chart = (await QueryAsync(new GetProgressSummaryQuery(chartStart, today), token)).Summary;
+                var summaryTask = QueryAsync(new GetProgressSummaryQuery(periodStart, today), token);
+                var chartTask = QueryAsync(new GetWeeklyVolumeQuery(chartStart, today), token);
+
+                await Task.WhenAll(summaryTask, chartTask);
+
+                var summary = (await summaryTask).Summary;
+                var chart = (await chartTask).WeeklyVolume;
 
                 ApplyTiles(summary);
                 ApplyMuscleShares(summary);
 
                 WeeklyVolume =
                 [
-                    .. chart.WeeklyVolume.Select((week, index) =>
-                        ToBar(week, index == chart.WeeklyVolume.Count - 1))
+                    .. chart.Select((week, index) =>
+                        ToBar(week, index == chart.Count - 1))
                 ];
 
                 HasData = summary.WorkoutCount > 0;
+                MarkLoaded(stamp);
             }, cancellationToken);
         }
 
@@ -126,7 +133,5 @@ namespace MauiTrainApp.ViewModels
                 week.Volume,
                 week.Volume > 0 ? VolumeConverter.ToText(week.Volume) : string.Empty,
                 isCurrent);
-
-        private static DateOnly StartOfWeek(DateOnly date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
     }
 }

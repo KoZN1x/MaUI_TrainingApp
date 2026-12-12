@@ -3,14 +3,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MauiTrainApp.Application.CQRS.Commands.StartWorkoutFromPlan;
 using MauiTrainApp.Application.CQRS.Queries.GetNextTrainingPlan;
-using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlanDetails;
-using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlans;
-using MauiTrainApp.ExceptionHandler.Interfaces;
+using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlanOverviews;
 using MauiTrainApp.Navigation.Interfaces;
 using MauiTrainApp.Startup;
 using MauiTrainApp.ViewModels.Base;
 using MauiTrainApp.ViewModels.Items;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace MauiTrainApp.ViewModels
 {
@@ -23,11 +20,10 @@ namespace MauiTrainApp.ViewModels
         private bool _isEmpty;
 
         public TrainingPlansViewModel(
-            IServiceScopeFactory scopeFactory,
-            IExceptionPresenter exceptionPresenter,
+            ViewModelServices services,
             AppStartup startup,
             INavigator navigator)
-            : base(scopeFactory, exceptionPresenter)
+            : base(services)
         {
             _startup = startup;
             _navigator = navigator;
@@ -37,7 +33,7 @@ namespace MauiTrainApp.ViewModels
 
         public override Task AppearingAsync(CancellationToken cancellationToken = default)
         {
-            return LoadCommand.ExecuteAsync(null);
+            return IsStale ? LoadCommand.ExecuteAsync(null) : Task.CompletedTask;
         }
 
         [RelayCommand]
@@ -45,28 +41,29 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
+                var stamp = CaptureStamp();
+
                 await _startup.EnsureReadyAsync();
 
-                var plans = await QueryAsync(new GetTrainingPlansQuery(), token);
-                var next = await QueryAsync(new GetNextTrainingPlanQuery(DateOnly.FromDateTime(DateTime.Now)), token);
+                var plansTask = QueryAsync(new GetTrainingPlanOverviewsQuery(), token);
+                var nextTask = QueryAsync(new GetNextTrainingPlanQuery(Today), token);
+
+                await Task.WhenAll(plansTask, nextTask);
+
+                var plans = await plansTask;
+                var next = await nextTask;
 
                 TrainingPlans.Clear();
 
                 foreach (var plan in plans.TrainingPlans)
                 {
-                    var details = await QueryAsync(new GetTrainingPlanDetailsQuery(plan.Id), token);
-
-                    if (details.TrainingPlan is null)
-                    {
-                        continue;
-                    }
-
                     TrainingPlans.Add(TrainingPlanRowViewModel.From(
-                        details.TrainingPlan,
-                        details.TrainingPlan.Id == next.TrainingPlan?.Id));
+                        plan,
+                        plan.Id == next.TrainingPlan?.Id));
                 }
 
                 IsEmpty = TrainingPlans.Count == 0;
+                MarkLoaded(stamp);
             }, cancellationToken);
         }
 
@@ -76,7 +73,7 @@ namespace MauiTrainApp.ViewModels
             return RunAsync(async token =>
             {
                 var started = await SendAsync(
-                    new StartWorkoutFromPlanCommand(trainingPlan.Id, DateOnly.FromDateTime(DateTime.Now)),
+                    new StartWorkoutFromPlanCommand(trainingPlan.Id, Today),
                     token);
 
                 await _navigator.GoToWorkoutAsync(started.WorkoutId);

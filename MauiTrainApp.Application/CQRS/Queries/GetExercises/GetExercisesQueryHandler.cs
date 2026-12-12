@@ -18,9 +18,20 @@ internal sealed class GetExercisesQueryHandler : IQueryHandler<GetExercisesQuery
         GetExercisesQuery query,
         CancellationToken cancellationToken = default)
     {
-        IReadOnlyCollection<ExerciseReadModel> exercises = string.IsNullOrWhiteSpace(query.SearchTerm)
-            ? await _exercises.GetAllAsync(cancellationToken)
-            : await _exercises.SearchByNameAsync(query.SearchTerm, cancellationToken);
+        IReadOnlyCollection<ExerciseReadModel> exercises;
+
+        if (!string.IsNullOrWhiteSpace(query.SearchTerm))
+        {
+            exercises = await _exercises.SearchByNameAsync(query.SearchTerm, cancellationToken);
+        }
+        else if (query.WithBestResults)
+        {
+            exercises = await _exercises.GetAllAsync(cancellationToken);
+        }
+        else
+        {
+            exercises = await _exercises.GetCatalogAsync(cancellationToken);
+        }
 
         return new GetExercisesResult(exercises);
     }

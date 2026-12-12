@@ -9,6 +9,8 @@ public interface IExerciseReadRepository : IReadRepository<ExerciseReadModel, Ex
         string searchTerm,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyCollection<ExerciseReadModel>> GetCatalogAsync(CancellationToken cancellationToken = default);
+
     Task<bool> ExistsWithNameAsync(string name, CancellationToken cancellationToken = default);
 
     Task<bool> IsUsedAsync(Guid exerciseId, CancellationToken cancellationToken = default);

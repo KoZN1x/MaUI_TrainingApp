@@ -1,5 +1,6 @@
 using MauiTrainApp.Converters;
 using MauiTrainApp.Domain.ReadModels;
+using MauiTrainApp.Formatting;
 
 namespace MauiTrainApp.ViewModels.Items
 {
@@ -13,9 +14,7 @@ namespace MauiTrainApp.ViewModels.Items
 
         private static string ToSetText(WorkingSetReadModel workingSet)
         {
-            var weight = workingSet.Weight % 1 == 0
-                ? $"{workingSet.Weight:0}"
-                : $"{workingSet.Weight:0.#}";
+            var weight = WeightText.Format(workingSet.Weight);
 
             return $"{workingSet.Reps}×{weight}";
         }

@@ -9,6 +9,11 @@ public interface IProgressReadRepository
         DateOnly to,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyCollection<WeeklyVolumeReadModel>> GetWeeklyVolumeAsync(
+        DateOnly from,
+        DateOnly to,
+        CancellationToken cancellationToken = default);
+
     Task<ExerciseProgressReadModel?> GetExerciseProgressAsync(
         Guid exerciseId,
         CancellationToken cancellationToken = default);

@@ -25,18 +25,14 @@ namespace MauiTrainApp.Infrastructure.DI
             {
                 ArgumentException.ThrowIfNullOrWhiteSpace(targetDirectory);
 
-                string source;
+                string connectionString;
 
                 await using (var scope = serviceProvider.CreateAsyncScope())
                 {
                     var dbContext = scope.ServiceProvider.GetRequiredService<MauiTrainAppDbContext>();
 
-                    await dbContext.Database.CloseConnectionAsync();
-
-                    source = dbContext.Database.GetDbConnection().DataSource;
+                    connectionString = dbContext.Database.GetConnectionString()!;
                 }
-
-                SqliteConnection.ClearAllPools();
 
                 Directory.CreateDirectory(targetDirectory);
 
@@ -44,11 +40,22 @@ namespace MauiTrainApp.Infrastructure.DI
                     targetDirectory,
                     $"mauitrain-{DateTime.Now:yyyy-MM-dd-HHmm}.db");
 
-                await using (var input = File.OpenRead(source))
-                await using (var output = File.Create(target))
+                // Without pooling, disposing the destination closes the file, so the copy is never left locked.
+                var targetConnectionString = new SqliteConnectionStringBuilder
                 {
-                    await input.CopyToAsync(output, cancellationToken);
-                }
+                    DataSource = target,
+                    Pooling = false
+                }.ToString();
+
+                await Task.Run(() =>
+                {
+                    using var source = new SqliteConnection(connectionString);
+                    using var destination = new SqliteConnection(targetConnectionString);
+
+                    source.Open();
+                    destination.Open();
+                    source.BackupDatabase(destination);
+                }, cancellationToken);
 
                 return target;
             }

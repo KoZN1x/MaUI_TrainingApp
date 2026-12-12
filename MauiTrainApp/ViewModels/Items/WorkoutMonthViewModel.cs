@@ -1,7 +1,16 @@
 namespace MauiTrainApp.ViewModels.Items
 {
-    public sealed record WorkoutMonthViewModel(
-        string Title,
-        string SummaryText,
-        IReadOnlyList<WorkoutRowViewModel> Workouts);
+    public sealed class WorkoutMonthViewModel : List<WorkoutRowViewModel>
+    {
+        public WorkoutMonthViewModel(string title, string summaryText, IEnumerable<WorkoutRowViewModel> workouts)
+            : base(workouts)
+        {
+            Title = title;
+            SummaryText = summaryText;
+        }
+
+        public string Title { get; }
+
+        public string SummaryText { get; }
+    }
 }

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using MauiTrainApp.Services.Interfaces;
 using Microsoft.Maui.Dispatching;
 
@@ -8,36 +7,27 @@ namespace MauiTrainApp.Services
     {
         private static readonly TimeSpan Interval = TimeSpan.FromSeconds(1);
 
-        private readonly Stopwatch _stopwatch = new();
-
         private IDispatcherTimer? _timer;
-        private TimeSpan _offset;
 
-        public event EventHandler<TimeSpan>? Ticked;
+        public event EventHandler? Ticked;
 
-        public TimeSpan Elapsed => _offset + _stopwatch.Elapsed;
+        public bool IsRunning => _timer?.IsRunning ?? false;
 
-        public bool IsRunning => _stopwatch.IsRunning;
-
-        public void Start(TimeSpan initialElapsed = default)
+        public void Start()
         {
             if (IsRunning)
             {
                 return;
             }
 
-            _offset = initialElapsed;
-            _stopwatch.Restart();
-
             _timer ??= CreateTimer();
             _timer?.Start();
 
-            Ticked?.Invoke(this, Elapsed);
+            Ticked?.Invoke(this, EventArgs.Empty);
         }
 
         public void Stop()
         {
-            _stopwatch.Stop();
             _timer?.Stop();
         }
 
@@ -72,7 +62,7 @@ namespace MauiTrainApp.Services
 
         private void OnTick(object? sender, EventArgs e)
         {
-            Ticked?.Invoke(this, Elapsed);
+            Ticked?.Invoke(this, EventArgs.Empty);
         }
     }
 }

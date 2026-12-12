@@ -50,28 +50,6 @@ public class ExerciseSetAggregateTests
     }
 
     [Fact]
-    public void UpdateExerciseSet_ReplacesSetWithSameId()
-    {
-        var exerciseSet = TestData.NewExerciseSet();
-        var workout = TestData.NewWorkout(exerciseSet);
-        var updated = TestData.CopyOf(exerciseSet);
-        updated.AddWorkingSet(TestData.NewWorkingSet(3, 120));
-
-        workout.UpdateExerciseSet(updated);
-
-        Assert.Single(workout.ExerciseSets);
-        Assert.Equal(2, workout.ExerciseSets.First().WorkingSets.Count);
-    }
-
-    [Fact]
-    public void UpdateExerciseSet_ThrowsWhenSetIsMissing()
-    {
-        var workout = TestData.NewWorkout();
-
-        Assert.Throws<InvariantException>(() => workout.UpdateExerciseSet(TestData.NewExerciseSet()));
-    }
-
-    [Fact]
     public void Mutation_SetsUpdatedTime()
     {
         var workout = TestData.NewWorkout();
@@ -89,5 +67,22 @@ public class ExerciseSetAggregateTests
         var exerciseSet = TestData.NewExerciseSet();
 
         Assert.Throws<InvariantException>(() => new TrainingPlan("Push day", [exerciseSet, TestData.CopyOf(exerciseSet)]));
+    }
+
+    [Fact]
+    public void GetExerciseSet_ReturnsTheMember()
+    {
+        var set = TestData.NewExerciseSet();
+        var workout = TestData.NewWorkout(set);
+
+        Assert.Same(set, workout.GetExerciseSet(set.Id));
+    }
+
+    [Fact]
+    public void GetExerciseSet_ThrowsForAStranger()
+    {
+        var workout = TestData.NewWorkout();
+
+        Assert.Throws<InvariantException>(() => workout.GetExerciseSet(Guid.NewGuid()));
     }
 }

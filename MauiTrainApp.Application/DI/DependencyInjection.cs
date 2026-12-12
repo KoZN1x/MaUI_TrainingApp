@@ -26,8 +26,9 @@ using MauiTrainApp.Application.CQRS.Queries.GetExerciseProgress;
 using MauiTrainApp.Application.CQRS.Queries.GetExercises;
 using MauiTrainApp.Application.CQRS.Queries.GetNextTrainingPlan;
 using MauiTrainApp.Application.CQRS.Queries.GetProgressSummary;
+using MauiTrainApp.Application.CQRS.Queries.GetWeeklyVolume;
 using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlanDetails;
-using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlans;
+using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlanOverviews;
 using MauiTrainApp.Application.CQRS.Queries.GetWorkoutDetails;
 using MauiTrainApp.Application.CQRS.Queries.GetWorkouts;
 using MauiTrainApp.Application.CQRS.Queries.GetWorkoutsByPlan;
@@ -82,12 +83,13 @@ namespace MauiTrainApp.Application.DI
             {
                 return services
                     .AddQuery<GetExercisesQuery, GetExercisesResult, GetExercisesQueryHandler>()
-                    .AddQuery<GetTrainingPlansQuery, GetTrainingPlansResult, GetTrainingPlansQueryHandler>()
+                    .AddQuery<GetTrainingPlanOverviewsQuery, GetTrainingPlanOverviewsResult, GetTrainingPlanOverviewsQueryHandler>()
                     .AddQuery<GetTrainingPlanDetailsQuery, GetTrainingPlanDetailsResult, GetTrainingPlanDetailsQueryHandler>()
                     .AddQuery<GetWorkoutsQuery, GetWorkoutsResult, GetWorkoutsQueryHandler>()
                     .AddQuery<GetWorkoutsByPlanQuery, GetWorkoutsByPlanResult, GetWorkoutsByPlanQueryHandler>()
                     .AddQuery<GetWorkoutDetailsQuery, GetWorkoutDetailsResult, GetWorkoutDetailsQueryHandler>()
                     .AddQuery<GetProgressSummaryQuery, GetProgressSummaryResult, GetProgressSummaryQueryHandler>()
+                    .AddQuery<GetWeeklyVolumeQuery, GetWeeklyVolumeResult, GetWeeklyVolumeQueryHandler>()
                     .AddQuery<GetExerciseProgressQuery, GetExerciseProgressResult, GetExerciseProgressQueryHandler>()
                     .AddQuery<GetActiveWorkoutQuery, GetActiveWorkoutResult, GetActiveWorkoutQueryHandler>()
                     .AddQuery<GetNextTrainingPlanQuery, GetNextTrainingPlanResult, GetNextTrainingPlanQueryHandler>();

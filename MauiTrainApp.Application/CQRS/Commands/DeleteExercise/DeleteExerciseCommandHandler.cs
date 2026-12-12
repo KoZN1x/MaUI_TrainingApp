@@ -1,3 +1,4 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Exceptions;
@@ -22,8 +23,7 @@ internal sealed class DeleteExerciseCommandHandler : ICommandHandler<DeleteExerc
         DeleteExerciseCommand command,
         CancellationToken cancellationToken = default)
     {
-        var exercise = await _exercises.GetByIdAsync(command.ExerciseId, cancellationToken)
-            ?? throw NotFoundException.For<Exercise>(command.ExerciseId);
+        var exercise = await _exercises.GetRequiredAsync(command.ExerciseId, cancellationToken);
 
         if (await _exerciseReader.IsUsedAsync(exercise.Id, cancellationToken))
         {

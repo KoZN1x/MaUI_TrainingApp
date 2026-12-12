@@ -7,13 +7,11 @@ using MauiTrainApp.Application.CQRS.Queries.GetWorkoutDetails;
 using MauiTrainApp.Controls;
 using MauiTrainApp.Converters;
 using MauiTrainApp.Domain.ReadModels;
-using MauiTrainApp.ExceptionHandler.Interfaces;
 using MauiTrainApp.Navigation;
 using MauiTrainApp.Navigation.Interfaces;
 using MauiTrainApp.Services.Interfaces;
 using MauiTrainApp.ViewModels.Base;
 using MauiTrainApp.ViewModels.Items;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Controls;
 
 namespace MauiTrainApp.ViewModels
@@ -54,11 +52,10 @@ namespace MauiTrainApp.ViewModels
         private bool _isLoaded;
 
         public WorkoutDetailViewModel(
-            IServiceScopeFactory scopeFactory,
-            IExceptionPresenter exceptionPresenter,
+            ViewModelServices services,
             INavigator navigator,
             IDialogService dialogs)
-            : base(scopeFactory, exceptionPresenter)
+            : base(services)
         {
             _navigator = navigator;
             _dialogs = dialogs;
@@ -118,7 +115,7 @@ namespace MauiTrainApp.ViewModels
                 }
 
                 var started = await SendAsync(
-                    new StartWorkoutFromPlanCommand(trainingPlanId, DateOnly.FromDateTime(DateTime.Now)),
+                    new StartWorkoutFromPlanCommand(trainingPlanId, Today),
                     token);
 
                 await _navigator.GoToWorkoutAsync(started.WorkoutId);

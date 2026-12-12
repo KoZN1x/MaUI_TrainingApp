@@ -52,17 +52,6 @@ namespace MauiTrainApp.Domain.Entities.Base
             SetUpdatedTime();
         }
 
-        public void UpdateExerciseSet(ExerciseSet exerciseSet)
-        {
-            ArgumentNullException.ThrowIfNull(exerciseSet);
-
-            var index = IndexOf(exerciseSet.Id);
-
-            _exerciseSets[index] = exerciseSet;
-
-            SetUpdatedTime();
-        }
-
         public void MoveExerciseSet(Guid exerciseSetId, int newIndex)
         {
             if (newIndex < 0 || newIndex >= _exerciseSets.Count)
@@ -83,6 +72,12 @@ namespace MauiTrainApp.Domain.Entities.Base
             _exerciseSets.Insert(newIndex, exerciseSet);
 
             SetUpdatedTime();
+        }
+
+        public ExerciseSet GetExerciseSet(Guid exerciseSetId)
+        {
+            return _exerciseSets.FirstOrDefault(x => x.Id == exerciseSetId)
+                ?? throw new InvariantException($"Exercise set '{exerciseSetId}' is not a part of the {GetType().Name}");
         }
 
         public void ReplaceExerciseSets(IEnumerable<ExerciseSet> exerciseSets)

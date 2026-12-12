@@ -1,6 +1,7 @@
 using MauiTrainApp.Converters;
 using MauiTrainApp.Domain.Enums;
 using MauiTrainApp.Domain.ReadModels;
+using MauiTrainApp.Formatting;
 
 namespace MauiTrainApp.ViewModels.Items
 {
@@ -13,9 +14,7 @@ namespace MauiTrainApp.ViewModels.Items
     {
         public static ExerciseRowViewModel From(ExerciseReadModel exercise)
         {
-            var weight = exercise.BestWeight % 1 == 0
-                ? $"{exercise.BestWeight:0}"
-                : $"{exercise.BestWeight:0.#}";
+            var weight = WeightText.Format(exercise.BestWeight);
 
             return new ExerciseRowViewModel(
                 exercise.Id,

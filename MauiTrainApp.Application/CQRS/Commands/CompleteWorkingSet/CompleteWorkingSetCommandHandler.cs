@@ -1,3 +1,4 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Core.CQRS;
 using MauiTrainApp.Domain.Entities;
@@ -20,11 +21,18 @@ internal sealed class CompleteWorkingSetCommandHandler
         CompleteWorkingSetCommand command,
         CancellationToken cancellationToken = default)
     {
-        var workout = await _workouts.GetByIdAsync(command.WorkoutId, cancellationToken)
-            ?? throw NotFoundException.For<Workout>(command.WorkoutId);
+        var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
-        var exerciseSet = workout.ExerciseSets.FirstOrDefault(x => x.Id == command.ExerciseSetId)
-            ?? throw new InvariantException($"Exercise set '{command.ExerciseSetId}' is not a part of the workout");
+        var exerciseSet = workout.GetExerciseSet(command.ExerciseSetId);
+
+        if (command.Reps is not null && command.Weight is not null)
+        {
+            exerciseSet.UpdateWorkingSet(command.WorkingSetIndex, command.Reps.Value, command.Weight.Value);
+        }
+        else if (command.Reps is not null || command.Weight is not null)
+        {
+            throw new InvariantException("Reps and weight go together");
+        }
 
         exerciseSet.CompleteWorkingSet(command.WorkingSetIndex);
 

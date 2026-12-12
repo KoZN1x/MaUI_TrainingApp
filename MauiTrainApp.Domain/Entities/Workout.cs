@@ -51,6 +51,14 @@ namespace MauiTrainApp.Domain.Entities
             SetUpdatedTime();
         }
 
+        public void EnsureInProgress()
+        {
+            if (Duration is not null)
+            {
+                throw new InvariantException("Completed workout couldn't be changed");
+            }
+        }
+
         public void CompleteAt(DateTimeOffset completedAt)
         {
             if (completedAt < StartedAt)

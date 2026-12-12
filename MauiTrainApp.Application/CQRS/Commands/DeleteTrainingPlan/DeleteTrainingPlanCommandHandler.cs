@@ -1,7 +1,7 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Core.CQRS;
 using MauiTrainApp.Domain.Entities;
-using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Domain.Interfaces;
 
 namespace MauiTrainApp.Application.CQRS.Commands.DeleteTrainingPlan;
@@ -20,8 +20,7 @@ internal sealed class DeleteTrainingPlanCommandHandler
         DeleteTrainingPlanCommand command,
         CancellationToken cancellationToken = default)
     {
-        var trainingPlan = await _trainingPlans.GetByIdAsync(command.TrainingPlanId, cancellationToken)
-            ?? throw NotFoundException.For<TrainingPlan>(command.TrainingPlanId);
+        var trainingPlan = await _trainingPlans.GetRequiredAsync(command.TrainingPlanId, cancellationToken);
 
         await _trainingPlans.DeleteAsync(trainingPlan, cancellationToken);
 

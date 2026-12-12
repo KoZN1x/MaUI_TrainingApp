@@ -1,6 +1,6 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
-using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Domain.Interfaces;
 using MauiTrainApp.Domain.ValueObjects;
 
@@ -22,8 +22,7 @@ internal sealed class SetTrainingPlanScheduleCommandHandler
     {
         ArgumentNullException.ThrowIfNull(command.Days);
 
-        var trainingPlan = await _trainingPlans.GetByIdAsync(command.TrainingPlanId, cancellationToken)
-            ?? throw NotFoundException.For<TrainingPlan>(command.TrainingPlanId);
+        var trainingPlan = await _trainingPlans.GetRequiredAsync(command.TrainingPlanId, cancellationToken);
 
         trainingPlan.SetSchedule(WeekSchedule.From(command.Days));
 

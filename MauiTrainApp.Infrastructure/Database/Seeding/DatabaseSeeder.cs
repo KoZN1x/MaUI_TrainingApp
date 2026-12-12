@@ -3,6 +3,7 @@ using MauiTrainApp.Domain.Enums;
 using MauiTrainApp.Domain.Interfaces;
 using MauiTrainApp.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace MauiTrainApp.Infrastructure.Database.Seeding
 {
@@ -23,6 +24,15 @@ namespace MauiTrainApp.Infrastructure.Database.Seeding
         }
 
         public async Task SeedAsync(CancellationToken cancellationToken = default)
+        {
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+            await SeedCoreAsync(cancellationToken);
+
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        private async Task SeedCoreAsync(CancellationToken cancellationToken)
         {
             if (await _dbContext.Exercises.AnyAsync(cancellationToken)
                 || await _dbContext.TrainingPlans.AnyAsync(cancellationToken))
@@ -82,25 +92,31 @@ namespace MauiTrainApp.Infrastructure.Database.Seeding
 
         private async Task<int> GetCatalogVersionAsync(CancellationToken cancellationToken)
         {
-            await _dbContext.Database.OpenConnectionAsync(cancellationToken);
-
-            try
-            {
-                await using var command = _dbContext.Database.GetDbConnection().CreateCommand();
-                command.CommandText = "PRAGMA user_version";
-
-                return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken));
-            }
-            finally
-            {
-                await _dbContext.Database.CloseConnectionAsync();
-            }
+            return Convert.ToInt32(await ExecutePragmaAsync("PRAGMA user_version", cancellationToken));
         }
 
         private Task SetCatalogVersionAsync(int version, CancellationToken cancellationToken)
         {
             // PRAGMA takes no parameters; the value is an int, so inlining it is safe.
-            return _dbContext.Database.ExecuteSqlRawAsync($"PRAGMA user_version = {version:D}", cancellationToken);
+            return ExecutePragmaAsync($"PRAGMA user_version = {version:D}", cancellationToken);
+        }
+
+        private async Task<object?> ExecutePragmaAsync(string pragma, CancellationToken cancellationToken)
+        {
+            await _dbContext.Database.OpenConnectionAsync(cancellationToken);
+
+            try
+            {
+                await using var command = _dbContext.Database.GetDbConnection().CreateCommand();
+                command.CommandText = pragma;
+                command.Transaction = _dbContext.Database.CurrentTransaction?.GetDbTransaction();
+
+                return await command.ExecuteScalarAsync(cancellationToken);
+            }
+            finally
+            {
+                await _dbContext.Database.CloseConnectionAsync();
+            }
         }
 
         private async Task BackfillMuscleGroupsAsync(CancellationToken cancellationToken)

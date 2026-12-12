@@ -9,7 +9,7 @@ using MauiTrainApp.Application.CQRS.Commands.CreateTrainingPlan;
 using MauiTrainApp.Application.CQRS.Commands.DeleteWorkout;
 using MauiTrainApp.Application.CQRS.Commands.StartWorkoutFromPlan;
 using MauiTrainApp.Application.CQRS.Queries.GetExercises;
-using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlans;
+using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlanOverviews;
 using MauiTrainApp.Application.CQRS.Queries.GetWorkoutDetails;
 using MauiTrainApp.Application.CQRS.Queries.GetWorkouts;
 using MauiTrainApp.Application.CQRS.Queries.GetWorkoutsByPlan;
@@ -72,8 +72,8 @@ public class CqrsPipelineTests : IAsyncLifetime
                 new PlannedExerciseSet(bench.ExerciseId, [new PlannedWorkingSet(8, 60)])
             ]));
 
-        var plans = await sender.QueryAsync(new GetTrainingPlansQuery());
-        Assert.Equal(2, Assert.Single(plans.TrainingPlans).ExerciseSetCount);
+        var plans = await sender.QueryAsync(new GetTrainingPlanOverviewsQuery());
+        Assert.Equal(2, Assert.Single(plans.TrainingPlans).ExerciseSets.Count);
 
         var started = await sender.SendAsync(new StartWorkoutFromPlanCommand(plan.TrainingPlanId, WorkoutDay));
 
@@ -135,6 +135,51 @@ public class CqrsPipelineTests : IAsyncLifetime
 
         await Assert.ThrowsAsync<ValidationException>(
             () => sender.SendAsync(new CreateExerciseCommand(" Squat ")));
+    }
+
+    [Fact]
+    public async Task GetTrainingPlanOverviews_IsRegistered()
+    {
+        await using var scope = _provider.CreateAsyncScope();
+        var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+
+        var squat = await sender.SendAsync(new CreateExerciseCommand("Squat"));
+        await sender.SendAsync(new CreateTrainingPlanCommand(
+            "Push day",
+            [new PlannedExerciseSet(squat.ExerciseId, [new PlannedWorkingSet(5, 100)])]));
+
+        var overviews = await sender.QueryAsync(new GetTrainingPlanOverviewsQuery());
+
+        var plan = Assert.Single(overviews.TrainingPlans);
+        Assert.Equal("Push day", plan.Name);
+        Assert.Equal("Squat", Assert.Single(plan.ExerciseSets).ExerciseName);
+    }
+
+    [Fact]
+    public async Task GetExercises_ReturnsBestResultsOnlyWhenAsked()
+    {
+        await using var scope = _provider.CreateAsyncScope();
+        var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+
+        var squat = await sender.SendAsync(new CreateExerciseCommand("Squat"));
+        var plan = await sender.SendAsync(new CreateTrainingPlanCommand(
+            "Leg day",
+            [new PlannedExerciseSet(squat.ExerciseId, [new PlannedWorkingSet(5, 100)])]));
+        var started = await sender.SendAsync(new StartWorkoutFromPlanCommand(plan.TrainingPlanId, WorkoutDay));
+        var exerciseSetId = (await sender.QueryAsync(new GetWorkoutDetailsQuery(started.WorkoutId)))
+            .Workout!.ExerciseSets.Single().Id;
+        await sender.SendAsync(new CompleteExerciseSetCommand(started.WorkoutId, exerciseSetId));
+
+        var catalog = await sender.QueryAsync(new GetExercisesQuery(WithBestResults: false));
+        var withBest = await sender.QueryAsync(new GetExercisesQuery(WithBestResults: true));
+
+        var fromCatalog = Assert.Single(catalog.Exercises);
+        Assert.Equal("Squat", fromCatalog.Name);
+        Assert.False(fromCatalog.HasResult);
+
+        var best = Assert.Single(withBest.Exercises);
+        Assert.Equal(100, best.BestWeight);
+        Assert.Equal(5, best.BestWeightReps);
     }
 
     [Fact]

@@ -6,6 +6,7 @@ using MauiTrainApp.Services;
 using MauiTrainApp.Services.Interfaces;
 using MauiTrainApp.Startup;
 using MauiTrainApp.ViewModels;
+using MauiTrainApp.ViewModels.Base;
 using MauiTrainApp.Views;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -24,6 +25,8 @@ namespace MauiTrainApp.DI
                     .AddSingleton<IDialogService, DialogService>()
                     .AddSingleton<IAppSettings, AppSettings>()
                     .AddSingleton<IBackupService, BackupService>()
+                    .AddSingleton<IDataChangeTracker, DataChangeTracker>()
+                    .AddSingleton<ViewModelServices>()
                     .AddTransient<IWorkoutClock, WorkoutClock>()
                     .AddViewModels()
                     .AddPages();

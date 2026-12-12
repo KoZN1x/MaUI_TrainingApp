@@ -135,6 +135,8 @@ namespace MauiTrainApp.Infrastructure.Database.Migrations
 
                     b.HasIndex("TrainingPlanRecordId");
 
+                    b.HasIndex("WorkoutDay");
+
                     b.ToTable("Workouts");
                 });
 

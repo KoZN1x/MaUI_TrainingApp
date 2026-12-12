@@ -1,6 +1,6 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
-using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Domain.Interfaces;
 
 namespace MauiTrainApp.Application.CQRS.Commands.MovePlannedExerciseSet;
@@ -19,8 +19,7 @@ internal sealed class MovePlannedExerciseSetCommandHandler
         MovePlannedExerciseSetCommand command,
         CancellationToken cancellationToken = default)
     {
-        var trainingPlan = await _trainingPlans.GetByIdAsync(command.TrainingPlanId, cancellationToken)
-            ?? throw NotFoundException.For<TrainingPlan>(command.TrainingPlanId);
+        var trainingPlan = await _trainingPlans.GetRequiredAsync(command.TrainingPlanId, cancellationToken);
 
         trainingPlan.MoveExerciseSet(command.ExerciseSetId, command.NewIndex);
 

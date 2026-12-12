@@ -1,6 +1,6 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
-using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Domain.Interfaces;
 
 namespace MauiTrainApp.Application.CQRS.Commands.UpdateExercise;
@@ -19,8 +19,7 @@ internal sealed class UpdateExerciseCommandHandler
         UpdateExerciseCommand command,
         CancellationToken cancellationToken = default)
     {
-        var exercise = await _exercises.GetByIdAsync(command.ExerciseId, cancellationToken)
-            ?? throw NotFoundException.For<Exercise>(command.ExerciseId);
+        var exercise = await _exercises.GetRequiredAsync(command.ExerciseId, cancellationToken);
 
         exercise.SetName(command.Name);
         exercise.SetDescription(command.Description);

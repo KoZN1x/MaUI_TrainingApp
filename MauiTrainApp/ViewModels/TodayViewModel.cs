@@ -7,14 +7,13 @@ using MauiTrainApp.Application.CQRS.Queries.GetNextTrainingPlan;
 using MauiTrainApp.Application.CQRS.Queries.GetProgressSummary;
 using MauiTrainApp.Application.CQRS.Queries.GetWorkouts;
 using MauiTrainApp.Converters;
+using MauiTrainApp.Domain.Extensions;
 using MauiTrainApp.Domain.ReadModels;
-using MauiTrainApp.ExceptionHandler.Interfaces;
 using MauiTrainApp.Formatting;
 using MauiTrainApp.Navigation.Interfaces;
 using MauiTrainApp.Startup;
 using MauiTrainApp.ViewModels.Base;
 using MauiTrainApp.ViewModels.Items;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace MauiTrainApp.ViewModels
 {
@@ -23,8 +22,6 @@ namespace MauiTrainApp.ViewModels
         private const int SummaryDays = 30;
         private const int HistoryDays = 180;
         private const int RecentWorkoutCount = 3;
-
-        private static readonly string[] WeekDayLabels = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
 
         private readonly AppStartup _startup;
         private readonly INavigator _navigator;
@@ -63,11 +60,10 @@ namespace MauiTrainApp.ViewModels
         private bool _hasRecentWorkouts;
 
         public TodayViewModel(
-            IServiceScopeFactory scopeFactory,
-            IExceptionPresenter exceptionPresenter,
+            ViewModelServices services,
             AppStartup startup,
             INavigator navigator)
-            : base(scopeFactory, exceptionPresenter)
+            : base(services)
         {
             _startup = startup;
             _navigator = navigator;
@@ -79,7 +75,7 @@ namespace MauiTrainApp.ViewModels
 
         public override Task AppearingAsync(CancellationToken cancellationToken = default)
         {
-            return LoadCommand.ExecuteAsync(null);
+            return IsStale ? LoadCommand.ExecuteAsync(null) : Task.CompletedTask;
         }
 
         [RelayCommand]
@@ -87,23 +83,33 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
+                var stamp = CaptureStamp();
+
                 await _startup.EnsureReadyAsync();
 
-                var today = DateOnly.FromDateTime(DateTime.Now);
+                var today = Today;
 
                 TodayText = $"{WorkoutDayConverter.ToText(today)}, {WorkoutDayConverter.ToWeekday(today)}";
 
-                var active = await QueryAsync(new GetActiveWorkoutQuery(today), token);
-                var next = await QueryAsync(new GetNextTrainingPlanQuery(today), token);
-                var history = await QueryAsync(
+                var activeTask = QueryAsync(new GetActiveWorkoutQuery(today), token);
+                var nextTask = QueryAsync(new GetNextTrainingPlanQuery(today), token);
+                var historyTask = QueryAsync(
                     new GetWorkoutsQuery(today.AddDays(-(HistoryDays - 1)), today), token);
-                var summary = await QueryAsync(
+                var summaryTask = QueryAsync(
                     new GetProgressSummaryQuery(today.AddDays(-(SummaryDays - 1)), today), token);
+
+                await Task.WhenAll(activeTask, nextTask, historyTask, summaryTask);
+
+                var active = await activeTask;
+                var next = await nextTask;
+                var history = await historyTask;
+                var summary = await summaryTask;
 
                 ApplyHero(active.Workout, next.TrainingPlan, next.DaysUntil, today);
                 ApplyWeek(today, history.Workouts);
                 ApplySummary(summary.Summary, history.Workouts, today);
                 ApplyRecentWorkouts(history.Workouts);
+                MarkLoaded(stamp);
             }, cancellationToken);
         }
 
@@ -127,7 +133,7 @@ namespace MauiTrainApp.ViewModels
                 }
 
                 var started = await SendAsync(
-                    new StartWorkoutFromPlanCommand(trainingPlanId, DateOnly.FromDateTime(DateTime.Now)),
+                    new StartWorkoutFromPlanCommand(trainingPlanId, Today),
                     token);
 
                 await _navigator.GoToWorkoutAsync(started.WorkoutId);
@@ -197,16 +203,16 @@ namespace MauiTrainApp.ViewModels
         private void ApplyWeek(DateOnly today, IReadOnlyCollection<WorkoutListItemReadModel> workouts)
         {
             var trainedDays = workouts.Select(x => x.WorkoutDay).ToHashSet();
-            var monday = StartOfWeek(today);
+            var monday = today.StartOfWeek();
 
             Week.Clear();
 
-            for (var offset = 0; offset < WeekDayLabels.Length; offset++)
+            for (var offset = 0; offset < 7; offset++)
             {
                 var day = monday.AddDays(offset);
 
                 Week.Add(new WeekDayViewModel(
-                    WeekDayLabels[offset],
+                    WorkoutDayConverter.ToWeekday(day),
                     $"{day.Day}",
                     trainedDays.Contains(day),
                     day == today));
@@ -240,14 +246,14 @@ namespace MauiTrainApp.ViewModels
 
         private static int CountWeekStreak(IReadOnlyCollection<WorkoutListItemReadModel> workouts, DateOnly today)
         {
-            var trainedWeeks = workouts.Select(x => StartOfWeek(x.WorkoutDay)).ToHashSet();
+            var trainedWeeks = workouts.Select(x => x.WorkoutDay.StartOfWeek()).ToHashSet();
 
             if (trainedWeeks.Count == 0)
             {
                 return 0;
             }
 
-            var week = StartOfWeek(today);
+            var week = today.StartOfWeek();
 
             if (!trainedWeeks.Contains(week))
             {
@@ -264,7 +270,5 @@ namespace MauiTrainApp.ViewModels
 
             return streak;
         }
-
-        private static DateOnly StartOfWeek(DateOnly date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
     }
 }

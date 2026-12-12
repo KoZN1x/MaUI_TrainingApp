@@ -218,4 +218,29 @@ public class ActiveWorkoutEditingTests : IAsyncLifetime
 
     private static async Task<ExerciseSetReadModel> SingleExerciseSetAsync(ISender sender, Guid workoutId) =>
         (await WorkoutAsync(sender, workoutId)).ExerciseSets.First();
+
+    [Fact]
+    public async Task CompleteWorkingSet_WithRepsAndWeight_StoresThemAndCompletes()
+    {
+        var sender = Sender();
+        var workoutId = await StartAsync(sender);
+        var set = await SingleExerciseSetAsync(sender, workoutId);
+
+        await sender.SendAsync(new CompleteWorkingSetCommand(workoutId, set.Id, 0, 8, 62.5));
+
+        var stored = (await SingleExerciseSetAsync(sender, workoutId)).WorkingSets.First();
+
+        Assert.Equal(new WorkingSetReadModel(8, 62.5, true), stored);
+    }
+
+    [Fact]
+    public async Task CompleteWorkingSet_WithOnlyReps_IsRejected()
+    {
+        var sender = Sender();
+        var workoutId = await StartAsync(sender);
+        var set = await SingleExerciseSetAsync(sender, workoutId);
+
+        await Assert.ThrowsAsync<ValidationException>(
+            () => sender.SendAsync(new CompleteWorkingSetCommand(workoutId, set.Id, 0, 8, null)));
+    }
 }

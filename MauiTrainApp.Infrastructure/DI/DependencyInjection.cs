@@ -23,7 +23,7 @@ namespace MauiTrainApp.Infrastructure.DI
 
                 SQLitePCL.Batteries_V2.Init();
 
-                services.AddDbContext<MauiTrainAppDbContext>(options => options.UseSqlite($"Data Source={databasePath}"));
+                services.AddDbContextPool<MauiTrainAppDbContext>(options => options.UseSqlite($"Data Source={databasePath}"));
 
                 return services
                     .AddMappers()

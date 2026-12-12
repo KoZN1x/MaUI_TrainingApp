@@ -66,6 +66,28 @@ public class DatabaseBackupTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Backup_RightAfterAWrite_ContainsItAndIsNotLocked()
+    {
+        await Sender().SendAsync(new CreateExerciseCommand("Присед"));
+
+        var copy = await _provider.BackupDatabaseAsync(Path.Combine(_root, "out"));
+
+        await using (var connection = new SqliteConnection($"Data Source={copy};Pooling=False"))
+        {
+            await connection.OpenAsync();
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT COUNT(*) FROM Exercises WHERE Name = 'Присед'";
+
+            Assert.Equal(1L, await command.ExecuteScalarAsync());
+        }
+
+        File.Delete(copy);
+
+        Assert.False(File.Exists(copy));
+    }
+
+    [Fact]
     public async Task Backup_LeavesTheOriginalUsable()
     {
         await Sender().SendAsync(new CreateExerciseCommand("Присед"));

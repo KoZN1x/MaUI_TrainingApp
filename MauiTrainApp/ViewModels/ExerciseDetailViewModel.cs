@@ -8,13 +8,12 @@ using MauiTrainApp.Controls;
 using MauiTrainApp.Converters;
 using MauiTrainApp.Domain.Enums;
 using MauiTrainApp.Domain.ReadModels;
-using MauiTrainApp.ExceptionHandler.Interfaces;
+using MauiTrainApp.Formatting;
 using MauiTrainApp.Navigation;
 using MauiTrainApp.Navigation.Interfaces;
 using MauiTrainApp.Services.Interfaces;
 using MauiTrainApp.ViewModels.Base;
 using MauiTrainApp.ViewModels.Items;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Controls;
 
 namespace MauiTrainApp.ViewModels
@@ -74,11 +73,10 @@ namespace MauiTrainApp.ViewModels
         private readonly IDialogService _dialogs;
 
         public ExerciseDetailViewModel(
-            IServiceScopeFactory scopeFactory,
-            IExceptionPresenter exceptionPresenter,
+            ViewModelServices services,
             INavigator navigator,
             IDialogService dialogs)
-            : base(scopeFactory, exceptionPresenter)
+            : base(services)
         {
             _navigator = navigator;
             _dialogs = dialogs;
@@ -190,8 +188,8 @@ namespace MauiTrainApp.ViewModels
                 return;
             }
 
-            BestSetText = $"{progress.BestWeightReps}×{Weight(progress.BestWeight)}";
-            OneRepMaxText = $"{Weight(progress.EstimatedOneRepMax)} кг";
+            BestSetText = $"{progress.BestWeightReps}×{WeightText.Format(progress.BestWeight)}";
+            OneRepMaxText = $"{WeightText.Format(progress.EstimatedOneRepMax)} кг";
             BestVolumeText = VolumeConverter.ToText(progress.BestVolume);
         }
 
@@ -215,11 +213,9 @@ namespace MauiTrainApp.ViewModels
                 .. chartSessions.Select((session, index) => new BarChartItem(
                     WorkoutDayConverter.ToShortText(session.WorkoutDay),
                     session.BestWeight,
-                    Weight(session.BestWeight),
+                    WeightText.Format(session.BestWeight),
                     index == chartSessions.Count - 1))
             ];
         }
-
-        private static string Weight(double weight) => weight % 1 == 0 ? $"{weight:0}" : $"{weight:0.#}";
     }
 }

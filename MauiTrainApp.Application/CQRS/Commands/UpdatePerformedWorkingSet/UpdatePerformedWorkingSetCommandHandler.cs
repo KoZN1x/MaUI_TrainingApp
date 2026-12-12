@@ -1,8 +1,7 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
-using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Domain.Interfaces;
-using MauiTrainApp.Domain.ValueObjects;
 
 namespace MauiTrainApp.Application.CQRS.Commands.UpdatePerformedWorkingSet;
 
@@ -20,28 +19,11 @@ internal sealed class UpdatePerformedWorkingSetCommandHandler
         UpdatePerformedWorkingSetCommand command,
         CancellationToken cancellationToken = default)
     {
-        var workout = await _workouts.GetByIdAsync(command.WorkoutId, cancellationToken)
-            ?? throw NotFoundException.For<Workout>(command.WorkoutId);
+        var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
-        var exerciseSet = workout.ExerciseSets.FirstOrDefault(x => x.Id == command.ExerciseSetId)
-            ?? throw new InvariantException($"Exercise set '{command.ExerciseSetId}' is not a part of the workout");
+        var exerciseSet = workout.GetExerciseSet(command.ExerciseSetId);
 
-        if (command.WorkingSetIndex < 0 || command.WorkingSetIndex >= exerciseSet.WorkingSets.Count)
-        {
-            throw new InvariantException($"Working set index {command.WorkingSetIndex} is out of range");
-        }
-
-        var current = exerciseSet.WorkingSets.ElementAt(command.WorkingSetIndex);
-
-        exerciseSet.UpdateWorkingSet(command.WorkingSetIndex, new WorkingSet
-        {
-            RepScheme = new RepScheme
-            {
-                Reps = command.Reps,
-                Weight = command.Weight
-            },
-            IsCompleted = current.IsCompleted
-        });
+        exerciseSet.UpdateWorkingSet(command.WorkingSetIndex, command.Reps, command.Weight);
 
         await _workouts.UpdateAsync(workout, cancellationToken);
 

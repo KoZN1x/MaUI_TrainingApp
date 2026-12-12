@@ -1,17 +1,14 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MauiTrainApp.Application.CQRS.Queries.GetWorkouts;
 using MauiTrainApp.Converters;
 using MauiTrainApp.Domain.ReadModels;
-using MauiTrainApp.ExceptionHandler.Interfaces;
 using MauiTrainApp.Formatting;
 using MauiTrainApp.Navigation.Interfaces;
 using MauiTrainApp.Services.Interfaces;
 using MauiTrainApp.Startup;
 using MauiTrainApp.ViewModels.Base;
 using MauiTrainApp.ViewModels.Items;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace MauiTrainApp.ViewModels
 {
@@ -33,24 +30,24 @@ namespace MauiTrainApp.ViewModels
         [ObservableProperty]
         private bool _isEmpty;
 
+        [ObservableProperty]
+        private IReadOnlyList<WorkoutMonthViewModel> _months = [];
+
         public HistoryViewModel(
-            IServiceScopeFactory scopeFactory,
-            IExceptionPresenter exceptionPresenter,
+            ViewModelServices services,
             AppStartup startup,
             INavigator navigator,
             IBackupService backups)
-            : base(scopeFactory, exceptionPresenter)
+            : base(services)
         {
             _startup = startup;
             _navigator = navigator;
             _backups = backups;
         }
 
-        public ObservableCollection<WorkoutMonthViewModel> Months { get; } = [];
-
         public override Task AppearingAsync(CancellationToken cancellationToken = default)
         {
-            return LoadCommand.ExecuteAsync(null);
+            return IsStale ? LoadCommand.ExecuteAsync(null) : Task.CompletedTask;
         }
 
         [RelayCommand]
@@ -58,6 +55,8 @@ namespace MauiTrainApp.ViewModels
         {
             return RunAsync(async token =>
             {
+                var stamp = CaptureStamp();
+
                 await _startup.EnsureReadyAsync();
 
                 var workouts = (await QueryAsync(new GetWorkoutsQuery(), token)).Workouts;
@@ -66,6 +65,7 @@ namespace MauiTrainApp.ViewModels
                 ApplyMonths(workouts);
 
                 IsEmpty = workouts.Count == 0;
+                MarkLoaded(stamp);
             }, cancellationToken);
         }
 
@@ -94,21 +94,23 @@ namespace MauiTrainApp.ViewModels
 
         private void ApplyMonths(IReadOnlyCollection<WorkoutListItemReadModel> workouts)
         {
-            Months.Clear();
-
             var months = workouts
                 .OrderByDescending(x => x.WorkoutDay)
                 .GroupBy(x => new DateOnly(x.WorkoutDay.Year, x.WorkoutDay.Month, 1));
+
+            var result = new List<WorkoutMonthViewModel>();
 
             foreach (var month in months)
             {
                 var rows = month.Select(WorkoutRowViewModel.From).ToList();
 
-                Months.Add(new WorkoutMonthViewModel(
+                result.Add(new WorkoutMonthViewModel(
                     WorkoutDayConverter.ToMonthText(month.Key),
                     $"{RussianPlural.Workouts(rows.Count)} · {VolumeConverter.ToText(month.Sum(x => x.TotalVolume))}",
                     rows));
             }
+
+            Months = result;
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Domain.ValueObjects;
@@ -64,5 +65,60 @@ public class EntityInvariantsTests
     public void Entities_AreCreatedInUtc()
     {
         Assert.Equal(TimeSpan.Zero, TestData.NewWorkout().CreatedAt.Offset);
+    }
+
+    [Fact]
+    public void EnsureInProgress_ThrowsOnceCompleted()
+    {
+        var workout = TestData.NewWorkout();
+
+        workout.EnsureInProgress();
+        workout.CompleteAt(workout.StartedAt.AddMinutes(1));
+
+        Assert.Throws<InvariantException>(workout.EnsureInProgress);
+    }
+
+    [Fact]
+    public void UpdateWorkingSet_KeepsCompletion()
+    {
+        var set = TestData.NewExerciseSet();
+
+        set.CompleteWorkingSet(0);
+        set.UpdateWorkingSet(0, 8, 42.5);
+
+        var updated = Assert.Single(set.WorkingSets);
+        Assert.Equal(8, updated.RepScheme.Reps);
+        Assert.Equal(42.5, updated.RepScheme.Weight);
+        Assert.True(updated.IsCompleted);
+    }
+
+    [Fact]
+    public void RepeatLastWorkingSet_CopiesTheLastUncompleted()
+    {
+        var set = TestData.NewExerciseSet(null, TestData.NewWorkingSet(10, 50), TestData.NewWorkingSet(8, 55));
+
+        set.CompleteWorkingSet(0);
+        set.CompleteWorkingSet(1);
+
+        var index = set.RepeatLastWorkingSet(10);
+
+        Assert.Equal(2, index);
+        var added = set.WorkingSets.Last();
+        Assert.Equal(8, added.RepScheme.Reps);
+        Assert.Equal(55, added.RepScheme.Weight);
+        Assert.False(added.IsCompleted);
+    }
+
+    [Fact]
+    public void RepeatLastWorkingSet_OnEmptyUsesFallback()
+    {
+        var set = new ExerciseSet(TestData.NewExercise());
+
+        var index = set.RepeatLastWorkingSet(10);
+
+        Assert.Equal(0, index);
+        var added = Assert.Single(set.WorkingSets);
+        Assert.Equal(10, added.RepScheme.Reps);
+        Assert.Equal(0, added.RepScheme.Weight);
     }
 }

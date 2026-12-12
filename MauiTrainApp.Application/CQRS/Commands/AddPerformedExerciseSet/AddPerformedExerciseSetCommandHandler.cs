@@ -1,3 +1,4 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Exceptions;
@@ -32,21 +33,16 @@ internal sealed class AddPerformedExerciseSetCommandHandler
             throw new InvariantException($"Sets count {command.Sets} is out of range");
         }
 
-        var workout = await _workouts.GetByIdAsync(command.WorkoutId, cancellationToken)
-            ?? throw NotFoundException.For<Workout>(command.WorkoutId);
+        var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
-        if (workout.Duration is not null)
-        {
-            throw new InvariantException("Completed workout couldn't be changed");
-        }
+        workout.EnsureInProgress();
 
         if (workout.ExerciseSets.Any(x => x.Exercise.Id == command.ExerciseId))
         {
             throw new InvariantException("Exercise is already a part of the workout");
         }
 
-        var exercise = await _exercises.GetByIdAsync(command.ExerciseId, cancellationToken)
-            ?? throw NotFoundException.For<Exercise>(command.ExerciseId);
+        var exercise = await _exercises.GetRequiredAsync(command.ExerciseId, cancellationToken);
 
         var workingSet = new WorkingSet
         {

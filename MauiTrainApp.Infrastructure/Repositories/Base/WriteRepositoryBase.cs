@@ -37,19 +37,20 @@ namespace MauiTrainApp.Infrastructure.Repositories.Base
         {
             var record = Mapper.ToRecord(model);
 
-            await DbSet.AddAsync(record, cancellationToken);
-            await SaveChangesAsync(cancellationToken);
+            await SaveAsync(() => DbSet.Add(record), cancellationToken);
 
             return model;
         }
 
         public virtual async Task<TEntity> UpdateAsync(TEntity model, CancellationToken cancellationToken = default)
         {
-            var record = Mapper.ToRecord(model);
+            var incoming = Mapper.ToRecord(model);
 
-            Detach<TRecord>(record.Id);
-            DbSet.Update(record);
-            await SaveChangesAsync(cancellationToken);
+            var tracked = DbSet.Local.FirstOrDefault(x => x.Id == incoming.Id)
+                ?? await Query.FirstOrDefaultAsync(x => x.Id == incoming.Id, cancellationToken)
+                ?? throw NotFoundException.For<TEntity>(incoming.Id);
+
+            await SaveAsync(() => Apply(tracked, incoming), cancellationToken);
 
             return model;
         }
@@ -57,10 +58,9 @@ namespace MauiTrainApp.Infrastructure.Repositories.Base
         public virtual async Task DeleteAsync(TEntity model, CancellationToken cancellationToken = default)
         {
             var record = await DbSet.FindAsync([model.Id], cancellationToken)
-                ?? throw new EntityNotFoundException<TEntity>(model);
+                ?? throw NotFoundException.For<TEntity>(model.Id);
 
-            DbSet.Remove(record);
-            await SaveChangesAsync(cancellationToken);
+            await SaveAsync(() => DbSet.Remove(record), cancellationToken);
         }
 
         public virtual Task<TEntity?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -72,41 +72,41 @@ namespace MauiTrainApp.Infrastructure.Repositories.Base
             Expression<Func<TRecord, bool>> predicate,
             CancellationToken cancellationToken = default)
         {
-            var record = await Query
-                .AsNoTracking()
-                .FirstOrDefaultAsync(predicate, cancellationToken);
+            var record = await Query.FirstOrDefaultAsync(predicate, cancellationToken);
 
             return record is null ? null : Mapper.ToDomain(record);
         }
 
-        protected async Task SyncChildrenAsync<TChild>(
-            ICollection<TChild> children,
-            Expression<Func<TChild, bool>> parentFilter,
-            CancellationToken cancellationToken = default)
-            where TChild : BaseRecord, new()
+        protected virtual void Apply(TRecord tracked, TRecord incoming)
         {
-            var storedIds = await DbContext.Set<TChild>()
-                .AsNoTracking()
-                .Where(parentFilter)
-                .Select(x => x.Id)
-                .ToListAsync(cancellationToken);
+            DbContext.Entry(tracked).CurrentValues.SetValues(incoming);
+        }
 
-            foreach (var child in children)
+        protected void SyncChildren<TChild>(ICollection<TChild> tracked, IEnumerable<TChild> incoming)
+            where TChild : BaseRecord
+        {
+            var incomingById = incoming.ToDictionary(x => x.Id);
+
+            foreach (var child in tracked.Where(x => !incomingById.ContainsKey(x.Id)).ToList())
             {
-                Detach<TChild>(child.Id);
-
-                DbContext.Entry(child).State = storedIds.Contains(child.Id)
-                    ? EntityState.Modified
-                    : EntityState.Added;
+                DbContext.Remove(child);
             }
 
-            var removedIds = storedIds.Except(children.Select(x => x.Id));
+            var trackedById = tracked.ToDictionary(x => x.Id);
 
-            foreach (var removedId in removedIds)
+            foreach (var child in incomingById.Values)
             {
-                Detach<TChild>(removedId);
+                if (trackedById.TryGetValue(child.Id, out var existing))
+                {
+                    DbContext.Entry(existing).CurrentValues.SetValues(child);
+                }
+                else
+                {
+                    tracked.Add(child);
 
-                DbContext.Entry(new TChild { Id = removedId }).State = EntityState.Deleted;
+                    // A child found through a navigation with its key already set would be tracked as Modified.
+                    DbContext.Entry(child).State = EntityState.Added;
+                }
             }
         }
 
@@ -115,14 +115,20 @@ namespace MauiTrainApp.Infrastructure.Repositories.Base
             return DbContext.SaveChangesAsync(cancellationToken);
         }
 
-        protected void Detach<TTracked>(Guid id)
-            where TTracked : BaseRecord
+        private async Task SaveAsync(Action stage, CancellationToken cancellationToken)
         {
-            var tracked = DbContext.Set<TTracked>().Local.FirstOrDefault(x => x.Id == id);
-
-            if (tracked is not null)
+            try
             {
-                DbContext.Entry(tracked).State = EntityState.Detached;
+                stage();
+
+                await SaveChangesAsync(cancellationToken);
+            }
+            catch
+            {
+                // The context may serve more commands: a failed write must not leave staged changes
+                // for the next read to return or the next save to retry.
+                DbContext.ChangeTracker.Clear();
+                throw;
             }
         }
 

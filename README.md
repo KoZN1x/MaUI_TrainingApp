@@ -67,7 +67,7 @@ MauiTrainApp.Core            CQRS plumbing and exception handling
 MauiTrainApp.Application     commands and queries with their handlers
 MauiTrainApp.Infrastructure  EF Core, SQLite, records, mappers, repositories
 MauiTrainApp                 MAUI client: pages, view models, navigation
-MauiTrainApp.Tests           tests (171)
+MauiTrainApp.Tests           tests (212)
 ```
 
 Dependencies point inward: Domain knows nobody, Application knows Domain and
@@ -117,9 +117,9 @@ Learned the hard way; each of these fails silently:
 - **Child order is not guaranteed without an explicit field.** `ExerciseSet`
   carries `Position`; aggregate mappers write it as the index and read back
   with `OrderBy`. Without it, exercise order drifts apart between screens.
-- **Migrations stay additive.** `AddColumn` and `CreateTable` only — no
-  `DropColumn`, no renames. The database lives on a user's phone and there is
-  nothing to roll it back from.
+- **Migrations stay additive.** `CreateIndex` / `AddColumn` / `CreateTable`
+  only — no `DropColumn`, no renames. The database lives on a user's phone and
+  there is nothing to roll it back from.
 
 ## MAUI pitfalls
 
@@ -138,7 +138,7 @@ Learned the hard way; each of these fails silently:
 
 ## Tests
 
-171 tests, mostly integration: a real provider is built over SQLite and
+212 tests, mostly integration: a real provider is built over SQLite and
 commands and queries run through `ISender`. There are almost no mocks —
 behaviour is checked across the public boundary rather than by asserting calls.
 
@@ -147,17 +147,30 @@ Test classes run **sequentially**. Each holds its own database file, but
 classes in parallel makes them knock each other over. Disabled through
 `xunit.runner.json`.
 
+## Performance notes
+
+- Reads and writes run off the UI thread.
+- View-model operations are queued in order through a per-view-model gate:
+  taps are never dropped and a write is never cancelled halfway.
+- Tabs reload only after a change or a day rollover; pull-to-refresh always
+  reloads.
+- Aggregates are written through tracked entities, so only changed rows are
+  written.
+- The `DbContext` is pooled.
+- Progress reads the history once.
+- The History and Exercises lists are virtualized (`CollectionView`).
+- The workout timer derives elapsed time from `StartedAt`, so it survives
+  sleep.
+
 ## Known gaps
 
-- No CI, no `.editorconfig`, no central package versioning.
 - No transaction boundary: every repository call does its own
-  `SaveChangesAsync`, so a command spanning two aggregates is not atomic.
+  `SaveChangesAsync`. That is enough because no command writes more than once;
+  only the seeder does, and it wraps its work in one transaction.
 - No concurrency control — irrelevant on a single device, needed the moment
   there is sync.
-- The JSON in `WorkingSets` is not versioned: changing the value's shape will
-  quietly break stored rows.
-- Lists are not virtualized (`BindableLayout` inside a `ScrollView`), and every
-  tab reloads on appearing — this will show as history grows.
+- The stored JSON shape of `WorkingSets` is pinned by a test, so a change fails
+  loudly instead of breaking rows silently.
 - Export only; there is no import.
 - Signed with a debug key, package id straight from the template.
 

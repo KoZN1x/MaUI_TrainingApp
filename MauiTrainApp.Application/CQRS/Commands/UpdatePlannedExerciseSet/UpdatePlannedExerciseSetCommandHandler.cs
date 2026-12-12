@@ -1,3 +1,4 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Exceptions;
@@ -25,11 +26,9 @@ internal sealed class UpdatePlannedExerciseSetCommandHandler
             throw new InvariantException("Exercise set should have at least one working set");
         }
 
-        var trainingPlan = await _trainingPlans.GetByIdAsync(command.TrainingPlanId, cancellationToken)
-            ?? throw NotFoundException.For<TrainingPlan>(command.TrainingPlanId);
+        var trainingPlan = await _trainingPlans.GetRequiredAsync(command.TrainingPlanId, cancellationToken);
 
-        var exerciseSet = trainingPlan.ExerciseSets.FirstOrDefault(x => x.Id == command.ExerciseSetId)
-            ?? throw new InvariantException($"Exercise set '{command.ExerciseSetId}' is not a part of the plan");
+        var exerciseSet = trainingPlan.GetExerciseSet(command.ExerciseSetId);
 
         var workingSet = new WorkingSet
         {
@@ -41,7 +40,6 @@ internal sealed class UpdatePlannedExerciseSetCommandHandler
         };
 
         exerciseSet.ReplaceWorkingSets(Enumerable.Repeat(workingSet, command.Sets));
-        trainingPlan.UpdateExerciseSet(exerciseSet);
 
         await _trainingPlans.UpdateAsync(trainingPlan, cancellationToken);
 

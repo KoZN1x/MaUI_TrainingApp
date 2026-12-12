@@ -1,7 +1,7 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Core.CQRS;
 using MauiTrainApp.Domain.Entities;
-using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Domain.Interfaces;
 using MauiTrainApp.Domain.ValueObjects;
 
@@ -31,8 +31,7 @@ internal sealed class CreateTrainingPlanCommandHandler
 
         foreach (var plannedSet in command.ExerciseSets)
         {
-            var exercise = await _exercises.GetByIdAsync(plannedSet.ExerciseId, cancellationToken)
-                ?? throw NotFoundException.For<Exercise>(plannedSet.ExerciseId);
+            var exercise = await _exercises.GetRequiredAsync(plannedSet.ExerciseId, cancellationToken);
 
             exerciseSets.Add(new ExerciseSet(exercise, plannedSet.WorkingSets.Select(ToWorkingSet)));
         }

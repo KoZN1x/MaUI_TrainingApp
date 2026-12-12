@@ -1,8 +1,7 @@
+using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
-using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Domain.Interfaces;
-using MauiTrainApp.Domain.ValueObjects;
 
 namespace MauiTrainApp.Application.CQRS.Commands.AddPerformedWorkingSet;
 
@@ -22,25 +21,14 @@ internal sealed class AddPerformedWorkingSetCommandHandler
         AddPerformedWorkingSetCommand command,
         CancellationToken cancellationToken = default)
     {
-        var workout = await _workouts.GetByIdAsync(command.WorkoutId, cancellationToken)
-            ?? throw NotFoundException.For<Workout>(command.WorkoutId);
+        var workout = await _workouts.GetRequiredAsync(command.WorkoutId, cancellationToken);
 
-        var exerciseSet = workout.ExerciseSets.FirstOrDefault(x => x.Id == command.ExerciseSetId)
-            ?? throw new InvariantException($"Exercise set {command.ExerciseSetId} is not a part of the workout");
+        var exerciseSet = workout.GetExerciseSet(command.ExerciseSetId);
 
-        var last = exerciseSet.WorkingSets.LastOrDefault();
-
-        exerciseSet.AddWorkingSet(new WorkingSet
-        {
-            RepScheme = new RepScheme
-            {
-                Reps = last.RepScheme.Reps == 0 ? DefaultReps : last.RepScheme.Reps,
-                Weight = last.RepScheme.Weight
-            }
-        });
+        var index = exerciseSet.RepeatLastWorkingSet(DefaultReps);
 
         await _workouts.UpdateAsync(workout, cancellationToken);
 
-        return new AddPerformedWorkingSetResult(workout.Id, exerciseSet.Id, exerciseSet.WorkingSets.Count - 1);
+        return new AddPerformedWorkingSetResult(workout.Id, exerciseSet.Id, index);
     }
 }

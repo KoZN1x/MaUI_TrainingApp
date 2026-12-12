@@ -20,23 +20,10 @@ namespace MauiTrainApp.Infrastructure.Repositories.Write
             .Include(x => x.ExerciseSets)
             .ThenInclude(x => x.Exercise);
 
-        public override async Task<TrainingPlan> UpdateAsync(
-            TrainingPlan model,
-            CancellationToken cancellationToken = default)
+        protected override void Apply(TrainingPlanRecord tracked, TrainingPlanRecord incoming)
         {
-            var record = Mapper.ToRecord(model);
-
-            Detach<TrainingPlanRecord>(record.Id);
-            DbContext.Entry(record).State = EntityState.Modified;
-
-            await SyncChildrenAsync(
-                record.ExerciseSets,
-                x => x.TrainingPlanRecordId == record.Id,
-                cancellationToken);
-
-            await SaveChangesAsync(cancellationToken);
-
-            return model;
+            base.Apply(tracked, incoming);
+            SyncChildren(tracked.ExerciseSets, incoming.ExerciseSets);
         }
     }
 }

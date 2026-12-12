@@ -39,35 +39,49 @@ namespace MauiTrainApp.Infrastructure.Repositories.Read
                 WeekSchedule.FromMask(x.ScheduleMask)))];
         }
 
+        public async Task<IReadOnlyCollection<TrainingPlanDetailsReadModel>> GetAllDetailsAsync(
+            CancellationToken cancellationToken = default)
+        {
+            var trainingPlans = await ProjectDetails(Query.OrderBy(x => x.Name)).ToListAsync(cancellationToken);
+
+            return [.. trainingPlans.Select(ToDetails)];
+        }
+
         protected override async Task<TrainingPlanDetailsReadModel?> DetailsAsync(
             IQueryable<TrainingPlanRecord> query,
             CancellationToken cancellationToken)
         {
-            var trainingPlan = await query
-                .Select(x => new
-                {
-                    x.Id,
-                    x.Name,
-                    x.ScheduleMask,
-                    ExerciseSets = x.ExerciseSets
-                        .Select(exerciseSet => new ExerciseSetRow(
-                            exerciseSet.Id,
-                            exerciseSet.ExerciseRecordId,
-                            exerciseSet.Exercise.Name,
-                            exerciseSet.WorkingSets,
-                            exerciseSet.CreatedAt,
-                            exerciseSet.Position))
-                        .ToList()
-                })
-                .FirstOrDefaultAsync(cancellationToken);
+            var trainingPlan = await ProjectDetails(query).FirstOrDefaultAsync(cancellationToken);
 
-            return trainingPlan is null
-                ? null
-                : new TrainingPlanDetailsReadModel(
-                    trainingPlan.Id,
-                    trainingPlan.Name,
-                    trainingPlan.ExerciseSets.ToReadModels(),
-                    WeekSchedule.FromMask(trainingPlan.ScheduleMask));
+            return trainingPlan is null ? null : ToDetails(trainingPlan);
         }
+
+        private static IQueryable<PlanDetailsRow> ProjectDetails(IQueryable<TrainingPlanRecord> query)
+        {
+            return query.Select(x => new PlanDetailsRow(
+                x.Id,
+                x.Name,
+                x.ScheduleMask,
+                x.ExerciseSets
+                    .Select(exerciseSet => new ExerciseSetRow(
+                        exerciseSet.Id,
+                        exerciseSet.ExerciseRecordId,
+                        exerciseSet.Exercise.Name,
+                        exerciseSet.WorkingSets,
+                        exerciseSet.CreatedAt,
+                        exerciseSet.Position))
+                    .ToList()));
+        }
+
+        private static TrainingPlanDetailsReadModel ToDetails(PlanDetailsRow row)
+        {
+            return new TrainingPlanDetailsReadModel(
+                row.Id,
+                row.Name,
+                row.ExerciseSets.ToReadModels(),
+                WeekSchedule.FromMask(row.ScheduleMask));
+        }
+
+        private sealed record PlanDetailsRow(Guid Id, string Name, int ScheduleMask, List<ExerciseSetRow> ExerciseSets);
     }
 }
