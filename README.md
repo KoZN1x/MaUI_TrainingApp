@@ -166,7 +166,11 @@ classes in parallel makes them knock each other over. Disabled through
   written.
 - The `DbContext` is pooled.
 - Progress reads the history once.
-- The History and Exercises lists are virtualized (`CollectionView`).
+- The History and Exercises lists are virtualized (`CollectionView`). Their rows
+  are flat (one `Grid`, no root margin, a code-only `TagChip`) and open through
+  list selection, not a tap gesture bound to the page view model, so a recycled
+  row costs little to bind.
+- Android Release builds use full AOT, not profiled AOT.
 - The workout timer derives elapsed time from `StartedAt`, so it survives
   sleep.
 

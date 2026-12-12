@@ -52,26 +52,29 @@
 
         <CollectionView
             Grid.Row="2"
-            Margin="0,11"
-            ItemsSource="{Binding Exercises}">
+            Margin="17,11"
+            ItemsSource="{Binding Exercises}"
+            SelectionChanged="OnExerciseSelected"
+            SelectionMode="Single">
             <CollectionView.ItemsLayout>
                 <LinearItemsLayout ItemSpacing="{StaticResource Space3}" Orientation="Vertical" />
             </CollectionView.ItemsLayout>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="items:ExerciseRowViewModel">
-                    <Border Margin="17,0" Style="{StaticResource Card}">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ExercisesViewModel}}, Path=OpenExerciseCommand}"
-                                CommandParameter="{Binding .}" />
-                        </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Space3}">
-                            <VerticalStackLayout Spacing="{StaticResource Space1}">
-                                <Label Text="{Binding Name}" />
-                                <Label Style="{StaticResource Muted}" Text="{Binding BestResultText}" />
-                            </VerticalStackLayout>
+                    <Border Style="{StaticResource Card}">
+                        <Grid
+                            ColumnDefinitions="*,Auto"
+                            ColumnSpacing="{StaticResource Space3}"
+                            RowDefinitions="Auto,Auto"
+                            RowSpacing="{StaticResource Space1}">
+                            <Label Text="{Binding Name}" />
+                            <Label
+                                Grid.Row="1"
+                                Style="{StaticResource Muted}"
+                                Text="{Binding BestResultText}" />
                             <controls:TagChip
                                 Grid.Column="1"
+                                Grid.RowSpan="2"
                                 Kind="Outline"
                                 Text="{Binding MuscleName}"
                                 VerticalOptions="Center" />

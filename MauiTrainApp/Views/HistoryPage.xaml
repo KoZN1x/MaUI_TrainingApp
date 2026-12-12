@@ -45,7 +45,12 @@
             IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
             IsVisible="{Binding IsEmpty, Converter={StaticResource InvertedBool}}">
 
-            <CollectionView IsGrouped="True" ItemsSource="{Binding Months}">
+            <CollectionView
+                Margin="17,0"
+                IsGrouped="True"
+                ItemsSource="{Binding Months}"
+                SelectionChanged="OnWorkoutSelected"
+                SelectionMode="Single">
 
                 <CollectionView.ItemsLayout>
                     <LinearItemsLayout ItemSpacing="{StaticResource Space3}" Orientation="Vertical" />
@@ -53,7 +58,7 @@
 
                 <CollectionView.Header>
                     <Grid
-                        Padding="17,17,17,0"
+                        Padding="0,17,0,0"
                         ColumnDefinitions="*,*,*"
                         ColumnSpacing="{StaticResource Space3}">
                         <controls:StatTile Caption="{loc:Tr CommonWorkouts}" Value="{Binding WorkoutCountText}" />
@@ -70,7 +75,7 @@
 
                 <CollectionView.GroupHeaderTemplate>
                     <DataTemplate x:DataType="items:WorkoutMonthViewModel">
-                        <Grid Padding="17,17,17,8" ColumnDefinitions="*,Auto">
+                        <Grid Padding="0,17,0,8" ColumnDefinitions="*,Auto">
                             <Label Style="{StaticResource SectionCaption}" Text="{Binding Title}" />
                             <Label
                                 Grid.Column="1"
@@ -82,28 +87,30 @@
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="items:WorkoutRowViewModel">
-                        <Border Margin="17,0" Style="{StaticResource Card}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:HistoryViewModel}}, Path=OpenWorkoutCommand}"
-                                    CommandParameter="{Binding .}" />
-                            </Border.GestureRecognizers>
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Space4}">
+                        <Border Style="{StaticResource Card}">
+                            <Grid
+                                ColumnDefinitions="Auto,*,Auto"
+                                ColumnSpacing="{StaticResource Space4}"
+                                RowDefinitions="Auto,Auto"
+                                RowSpacing="{StaticResource Space1}">
 
                                 <Label
-                                    Grid.Column="0"
+                                    Grid.RowSpan="2"
                                     HorizontalTextAlignment="Center"
                                     Style="{StaticResource Muted}"
                                     Text="{Binding DayShortText}"
                                     VerticalOptions="Center"
                                     WidthRequest="44" />
 
-                                <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource Space1}">
-                                    <Label Text="{Binding Title}" />
-                                    <Label Style="{StaticResource Muted}" Text="{Binding MetaText}" />
-                                </VerticalStackLayout>
+                                <Label Grid.Column="1" Text="{Binding Title}" />
+                                <Label
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Style="{StaticResource Muted}"
+                                    Text="{Binding MetaText}" />
 
                                 <controls:TagChip
+                                    Grid.RowSpan="2"
                                     Grid.Column="2"
                                     Kind="{Binding TagKind}"
                                     Text="{Binding TagText}"
@@ -116,7 +123,7 @@
 
                 <CollectionView.Footer>
                     <Button
-                        Margin="{StaticResource Space6}"
+                        Margin="0,17"
                         Command="{Binding SaveBackupCommand}"
                         Style="{StaticResource SecondaryButton}"
                         Text="{loc:Tr HistoryBackup}" />
