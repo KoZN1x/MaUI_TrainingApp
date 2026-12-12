@@ -1,30 +1,17 @@
 using System.Globalization;
-using Microsoft.Maui.Controls;
+using MauiTrainApp.Formatting;
 
-namespace MauiTrainApp.Converters
+namespace MauiTrainApp.Converters;
+
+public sealed class PercentConverter : IValueConverter
 {
-    public sealed class PercentConverter : IValueConverter
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public static string ToText(double ratio)
-        {
-            var percent = Math.Round(ratio * 100);
+        return value is double ratio ? PercentText.ToText(ratio) : "0 %";
+    }
 
-            return percent switch
-            {
-                > 0 => $"+{percent.ToString("0", CultureInfo.CurrentCulture)} %",
-                < 0 => $"−{Math.Abs(percent).ToString("0", CultureInfo.CurrentCulture)} %",
-                _ => "0 %"
-            };
-        }
-
-        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            return value is double ratio ? ToText(ratio) : "0 %";
-        }
-
-        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            throw new NotSupportedException();
-        }
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        throw new NotSupportedException();
     }
 }

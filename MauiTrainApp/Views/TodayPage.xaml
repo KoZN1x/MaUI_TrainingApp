@@ -49,29 +49,65 @@
                                 <DataTemplate x:DataType="items:WeekDayViewModel">
                                     <Border
                                         Padding="6,7"
-                                        BackgroundColor="{Binding Background}"
-                                        Stroke="{Binding Stroke}"
+                                        BackgroundColor="Transparent"
+                                        Stroke="Transparent"
                                         StrokeShape="RoundRectangle 10"
                                         StrokeThickness="1"
                                         WidthRequest="40">
+                                        <Border.Triggers>
+                                            <DataTrigger
+                                                Binding="{Binding IsToday}"
+                                                TargetType="Border"
+                                                Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource Accent900}" />
+                                                <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
                                         <VerticalStackLayout Spacing="{StaticResource Space1}">
                                             <Label
                                                 FontSize="10"
                                                 HorizontalTextAlignment="Center"
                                                 Text="{Binding Label}"
-                                                TextColor="{Binding LabelColor}" />
+                                                TextColor="{StaticResource Neutral500}">
+                                                <Label.Triggers>
+                                                    <DataTrigger
+                                                        Binding="{Binding IsToday}"
+                                                        TargetType="Label"
+                                                        Value="True">
+                                                        <Setter Property="TextColor" Value="{StaticResource Accent}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
                                             <Label
                                                 FontSize="15"
                                                 HorizontalTextAlignment="Center"
                                                 Text="{Binding DayNumber}"
-                                                TextColor="{Binding DayColor}" />
+                                                TextColor="{StaticResource TextPrimary}">
+                                                <Label.Triggers>
+                                                    <DataTrigger
+                                                        Binding="{Binding IsToday}"
+                                                        TargetType="Label"
+                                                        Value="True">
+                                                        <Setter Property="TextColor" Value="{StaticResource Accent}" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
                                             <BoxView
-                                                BackgroundColor="{Binding MarkColor}"
+                                                BackgroundColor="{StaticResource Neutral500}"
                                                 CornerRadius="3"
                                                 HeightRequest="6"
                                                 HorizontalOptions="Center"
                                                 IsVisible="{Binding HasWorkout}"
-                                                WidthRequest="6" />
+                                                WidthRequest="6">
+                                                <BoxView.Triggers>
+                                                    <DataTrigger
+                                                        Binding="{Binding IsToday}"
+                                                        TargetType="BoxView"
+                                                        Value="True">
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                                                    </DataTrigger>
+                                                </BoxView.Triggers>
+                                            </BoxView>
                                         </VerticalStackLayout>
                                     </Border>
                                 </DataTemplate>

@@ -2,37 +2,36 @@ using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Infrastructure.Interfaces;
 using MauiTrainApp.Infrastructure.Records;
 
-namespace MauiTrainApp.Infrastructure.Mappers
+namespace MauiTrainApp.Infrastructure.Mappers;
+
+internal class ExerciseRecordMapper : IRecordMapper<Exercise, ExerciseRecord>
 {
-    internal class ExerciseRecordMapper : IRecordMapper<Exercise, ExerciseRecord>
+    public Exercise ToDomain(ExerciseRecord record)
     {
-        public Exercise ToDomain(ExerciseRecord record)
+        var exercise = new Exercise(record.Name, record.Description, record.MuscleGroup)
         {
-            var exercise = new Exercise(record.Name, record.Description, record.MuscleGroup)
-            {
-                Id = record.Id,
-                CreatedAt = record.CreatedAt
-            };
+            Id = record.Id,
+            CreatedAt = record.CreatedAt
+        };
 
-            if (record.UpdatedAt is not null)
-            {
-                exercise.SetUpdatedTime(record.UpdatedAt);
-            }
-
-            return exercise;
+        if (record.UpdatedAt is not null)
+        {
+            exercise.SetUpdatedTime(record.UpdatedAt);
         }
 
-        public ExerciseRecord ToRecord(Exercise entity)
+        return exercise;
+    }
+
+    public ExerciseRecord ToRecord(Exercise entity)
+    {
+        return new ExerciseRecord
         {
-            return new ExerciseRecord
-            {
-                Id = entity.Id,
-                CreatedAt = entity.CreatedAt,
-                UpdatedAt = entity.UpdatedAt,
-                Name = entity.Name,
-                Description = entity.Description,
-                MuscleGroup = entity.MuscleGroup,
-            };
-        }
+            Id = entity.Id,
+            CreatedAt = entity.CreatedAt,
+            UpdatedAt = entity.UpdatedAt,
+            Name = entity.Name,
+            Description = entity.Description,
+            MuscleGroup = entity.MuscleGroup,
+        };
     }
 }

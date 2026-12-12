@@ -1,14 +1,13 @@
 using MauiTrainApp.ViewModels;
 using MauiTrainApp.Views.Base;
 
-namespace MauiTrainApp.Views
+namespace MauiTrainApp.Views;
+
+public partial class ProgressPage : ContentPageBase
 {
-    public partial class ProgressPage : ContentPageBase
+    public ProgressPage(ProgressViewModel viewModel)
+        : base(viewModel)
     {
-        public ProgressPage(ProgressViewModel viewModel)
-            : base(viewModel)
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

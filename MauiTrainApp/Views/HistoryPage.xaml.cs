@@ -1,14 +1,13 @@
 using MauiTrainApp.ViewModels;
 using MauiTrainApp.Views.Base;
 
-namespace MauiTrainApp.Views
+namespace MauiTrainApp.Views;
+
+public partial class HistoryPage : ContentPageBase
 {
-    public partial class HistoryPage : ContentPageBase
+    public HistoryPage(HistoryViewModel viewModel)
+        : base(viewModel)
     {
-        public HistoryPage(HistoryViewModel viewModel)
-            : base(viewModel)
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

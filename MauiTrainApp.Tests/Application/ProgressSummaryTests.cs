@@ -1,21 +1,14 @@
-using System;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using MauiTrainApp.Application.CQRS.Queries.GetWeeklyVolume;
 using MauiTrainApp.Application.DI;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Enums;
 using MauiTrainApp.Domain.Exceptions;
-using MauiTrainApp.Domain.ReadModels;
-using MauiTrainApp.Infrastructure.Database;
 using MauiTrainApp.Infrastructure.DI;
 using MauiTrainApp.Infrastructure.Repositories.Read;
 using MauiTrainApp.Tests.Common;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
 namespace MauiTrainApp.Tests.Application;
 

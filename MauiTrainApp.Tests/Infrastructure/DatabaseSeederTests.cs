@@ -1,12 +1,8 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Enums;
 using MauiTrainApp.Infrastructure.Database.Seeding;
 using MauiTrainApp.Tests.Common;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
 
 namespace MauiTrainApp.Tests.Infrastructure;
 

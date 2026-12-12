@@ -1,8 +1,5 @@
-using System;
-using System.Linq;
 using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Domain.ValueObjects;
-using Xunit;
 
 namespace MauiTrainApp.Tests.Domain;
 

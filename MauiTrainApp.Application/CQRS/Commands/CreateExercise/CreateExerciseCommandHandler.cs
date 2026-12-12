@@ -1,4 +1,3 @@
-using MauiTrainApp.Core.CQRS;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Exceptions;

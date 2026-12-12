@@ -7,58 +7,54 @@ using MauiTrainApp.DI;
 using MauiTrainApp.Infrastructure.DI;
 using MauiTrainApp.Localization;
 using Microsoft.Extensions.Logging;
-using Microsoft.Maui.Controls.Hosting;
 using Microsoft.Maui.Handlers;
-using Microsoft.Maui.Hosting;
-using Microsoft.Maui.Storage;
 
-namespace MauiTrainApp
+namespace MauiTrainApp;
+
+public static class MauiProgram
 {
-    public static class MauiProgram
+    private const string DatabaseFileName = "mauitrain.db";
+
+    public static MauiApp CreateMauiApp()
     {
-        private const string DatabaseFileName = "mauitrain.db";
+        // The XAML is Russian-only for now: messages must match it whatever the device language is.
+        // A language setting later replaces this argument with the stored choice (or the device culture).
+        AppCulture.Apply(CultureInfo.GetCultureInfo("ru-RU"));
 
-        public static MauiApp CreateMauiApp()
-        {
-            // The XAML is Russian-only for now: messages must match it whatever the device language is.
-            // A language setting later replaces this argument with the stored choice (or the device culture).
-            AppCulture.Apply(CultureInfo.GetCultureInfo("ru-RU"));
+        var builder = MauiApp.CreateBuilder();
+        builder
+            .UseMauiApp<App>()
+            .ConfigureFonts(fonts =>
+            {
+                fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+            });
 
-            var builder = MauiApp.CreateBuilder();
-            builder
-                .UseMauiApp<App>()
-                .ConfigureFonts(fonts =>
-                {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                });
-
-            builder.Services
-                .AddInfrastructure(Path.Combine(FileSystem.AppDataDirectory, DatabaseFileName))
-                .AddApplication()
-                .AddClient();
+        builder.Services
+            .AddInfrastructure(Path.Combine(FileSystem.AppDataDirectory, DatabaseFileName))
+            .AddApplication()
+            .AddClient();
 
 #if ANDROID
-            EntryHandler.Mapper.AppendToMapping(nameof(NumericEntry), (handler, view) =>
+        EntryHandler.Mapper.AppendToMapping(nameof(NumericEntry), (handler, view) =>
+        {
+            if (view is NumericEntry)
             {
-                if (view is NumericEntry)
-                {
-                    handler.PlatformView.KeyListener = DecimalNumberKeyListener.Instance;
-                }
-            });
+                handler.PlatformView.KeyListener = DecimalNumberKeyListener.Instance;
+            }
+        });
 #endif
 
-            builder.Logging.AddFile(Path.Combine(FileSystem.AppDataDirectory, "logs", "app.log"));
+        builder.Logging.AddFile(Path.Combine(FileSystem.AppDataDirectory, "logs", "app.log"));
 
 #if DEBUG
-            builder.Logging.AddDebug();
+        builder.Logging.AddDebug();
 #endif
 
-            var app = builder.Build();
+        var app = builder.Build();
 
-            app.Services.UseGlobalExceptionHandling();
+        app.Services.UseGlobalExceptionHandling();
 
-            return app;
-        }
+        return app;
     }
 }

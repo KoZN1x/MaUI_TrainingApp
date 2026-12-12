@@ -1,11 +1,10 @@
-namespace MauiTrainApp.Domain.Interfaces
-{
-    public interface IEntity
-    {
-        Guid Id { get; }
-        DateTimeOffset CreatedAt { get; }
-        DateTimeOffset? UpdatedAt { get; }
+namespace MauiTrainApp.Domain.Interfaces;
 
-        public void SetUpdatedTime(DateTimeOffset? updatedAt = null);
-    }
+public interface IEntity
+{
+    Guid Id { get; }
+    DateTimeOffset CreatedAt { get; }
+    DateTimeOffset? UpdatedAt { get; }
+
+    void SetUpdatedTime(DateTimeOffset? updatedAt = null);
 }

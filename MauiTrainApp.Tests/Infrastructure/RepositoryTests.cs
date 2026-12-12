@@ -1,12 +1,8 @@
-using System;
-using System.Linq;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Tests.Common;
 using Microsoft.EntityFrameworkCore;
-using Xunit;
 
 namespace MauiTrainApp.Tests.Infrastructure;
 

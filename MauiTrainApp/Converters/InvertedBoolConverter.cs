@@ -1,18 +1,16 @@
 using System.Globalization;
-using Microsoft.Maui.Controls;
 
-namespace MauiTrainApp.Converters
+namespace MauiTrainApp.Converters;
+
+public sealed class InvertedBoolConverter : IValueConverter
 {
-    public sealed class InvertedBoolConverter : IValueConverter
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            return value is not true;
-        }
+        return value is not true;
+    }
 
-        public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-        {
-            return value is not true;
-        }
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        return value is not true;
     }
 }

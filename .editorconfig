@@ -15,3 +15,23 @@ indent_size = 2
 # [ObservableProperty] stays on fields (see README, "MVVM via CommunityToolkit.Mvvm");
 # MVVMTK0045 is the known price of that decision.
 dotnet_diagnostic.MVVMTK0045.severity = none
+
+# Code style (applied and verified by `dotnet format`)
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+csharp_prefer_braces = true:warning
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
+dotnet_style_predefined_type_for_locals_parameters_members = true:warning
+dotnet_style_predefined_type_for_member_access = true:warning
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_diagnostic.IDE0005.severity = warning
+
+# MauiProgram.cs has #if ANDROID blocks: a using that is dead on Windows is live on Android,
+# and dotnet format sees one target framework at a time.
+[MauiTrainApp/MauiProgram.cs]
+dotnet_diagnostic.IDE0005.severity = none

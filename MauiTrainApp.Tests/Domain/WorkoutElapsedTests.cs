@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
 using MauiTrainApp.Domain.ReadModels;
-using Xunit;
 
 namespace MauiTrainApp.Tests.Domain;
 

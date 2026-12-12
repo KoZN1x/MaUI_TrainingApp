@@ -1,6 +1,4 @@
-using System;
 using MauiTrainApp.Domain.Extensions;
-using Xunit;
 
 namespace MauiTrainApp.Tests.Domain;
 

@@ -1,11 +1,7 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.ReadModels;
 using MauiTrainApp.Infrastructure.Repositories.Read;
 using MauiTrainApp.Tests.Common;
-using Xunit;
 
 namespace MauiTrainApp.Tests.Infrastructure;
 

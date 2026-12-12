@@ -1,26 +1,33 @@
 using MauiTrainApp.Domain.Exceptions;
 
-namespace MauiTrainApp.Domain.ValueObjects
+namespace MauiTrainApp.Domain.ValueObjects;
+
+public record struct RepScheme
 {
-    public record struct RepScheme
+    public required byte Reps
     {
-        public required byte Reps
+        get;
+        init
         {
-            get;
-            init
+            if (value == 0)
             {
-                if (value == 0) throw new InvariantException(ErrorCodes.RepsZero);
-                field = value;
+                throw new InvariantException(ErrorCodes.RepsZero);
             }
+
+            field = value;
         }
-        public required double Weight
+    }
+    public required double Weight
+    {
+        get;
+        init
         {
-            get;
-            init
+            if (value < 0)
             {
-                if (value < 0) throw new InvariantException(ErrorCodes.WeightNegative);
-                field = value;
+                throw new InvariantException(ErrorCodes.WeightNegative);
             }
+
+            field = value;
         }
     }
 }

@@ -1,14 +1,13 @@
 using MauiTrainApp.ViewModels;
 using MauiTrainApp.Views.Base;
 
-namespace MauiTrainApp.Views
+namespace MauiTrainApp.Views;
+
+public partial class ExercisesPage : ContentPageBase
 {
-    public partial class ExercisesPage : ContentPageBase
+    public ExercisesPage(ExercisesViewModel viewModel)
+        : base(viewModel)
     {
-        public ExercisesPage(ExercisesViewModel viewModel)
-            : base(viewModel)
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

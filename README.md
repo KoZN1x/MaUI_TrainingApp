@@ -66,12 +66,17 @@ MauiTrainApp.Domain          entities, value objects, invariants, read models
 MauiTrainApp.Core            CQRS plumbing and exception handling
 MauiTrainApp.Application     commands and queries with their handlers
 MauiTrainApp.Infrastructure  EF Core, SQLite, records, mappers, repositories
-MauiTrainApp                 MAUI client: pages, view models, navigation
-MauiTrainApp.Tests           tests (212)
+MauiTrainApp.Presentation    view models, formatting, localization, service contracts (no MAUI)
+MauiTrainApp                 MAUI client: pages, converters, platform services, DI
+MauiTrainApp.Tests           tests (258)
 ```
 
 Dependencies point inward: Domain knows nobody, Application knows Domain and
-Core, Infrastructure knows Domain, the client knows all of them.
+Core, Infrastructure knows Domain, Presentation knows Domain, Core and
+Application, the client knows all of them.
+
+View models live outside the MAUI head so they can be tested against the real
+CQRS pipeline and SQLite without a device.
 
 ## Decisions worth knowing before you edit
 
@@ -138,7 +143,7 @@ Learned the hard way; each of these fails silently:
 
 ## Tests
 
-212 tests, mostly integration: a real provider is built over SQLite and
+258 tests, mostly integration: a real provider is built over SQLite and
 commands and queries run through `ISender`. There are almost no mocks —
 behaviour is checked across the public boundary rather than by asserting calls.
 

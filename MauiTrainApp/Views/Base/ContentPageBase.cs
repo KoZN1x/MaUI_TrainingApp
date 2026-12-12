@@ -1,31 +1,38 @@
+using MauiTrainApp.Navigation.Interfaces;
 using MauiTrainApp.ViewModels.Base;
-using Microsoft.Maui.Controls;
 
-namespace MauiTrainApp.Views.Base
+namespace MauiTrainApp.Views.Base;
+
+public abstract class ContentPageBase : ContentPage, IQueryAttributable
 {
-    public abstract class ContentPageBase : ContentPage
+    private readonly ViewModelBase _viewModel;
+
+    protected ContentPageBase(ViewModelBase viewModel)
     {
-        private readonly ViewModelBase _viewModel;
+        _viewModel = viewModel;
 
-        protected ContentPageBase(ViewModelBase viewModel)
+        BindingContext = viewModel;
+    }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (_viewModel is INavigationParameterReceiver receiver)
         {
-            _viewModel = viewModel;
-
-            BindingContext = viewModel;
+            receiver.ApplyParameters(query);
         }
+    }
 
-        protected override async void OnAppearing()
-        {
-            base.OnAppearing();
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
 
-            await _viewModel.AppearingAsync();
-        }
+        await _viewModel.AppearingAsync();
+    }
 
-        protected override async void OnDisappearing()
-        {
-            base.OnDisappearing();
+    protected override async void OnDisappearing()
+    {
+        base.OnDisappearing();
 
-            await _viewModel.DisappearingAsync();
-        }
+        await _viewModel.DisappearingAsync();
     }
 }

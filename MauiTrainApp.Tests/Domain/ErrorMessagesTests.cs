@@ -3,7 +3,6 @@ using System.Resources;
 using MauiTrainApp.Domain.Exceptions;
 using MauiTrainApp.Domain.Localization;
 using MauiTrainApp.Tests.Common;
-using Xunit;
 
 namespace MauiTrainApp.Tests.Domain;
 

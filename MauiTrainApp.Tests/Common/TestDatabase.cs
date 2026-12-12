@@ -1,8 +1,6 @@
-using System;
 using MauiTrainApp.Domain.Interfaces;
 using MauiTrainApp.Infrastructure.Database;
 using MauiTrainApp.Infrastructure.Mappers;
-using MauiTrainApp.Infrastructure.Repositories;
 using MauiTrainApp.Infrastructure.Repositories.Read;
 using MauiTrainApp.Infrastructure.Repositories.Write;
 using Microsoft.Data.Sqlite;

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -28,6 +28,7 @@
     <ProjectReference Include="..\MauiTrainApp.Domain\MauiTrainApp.Domain.csproj" />
     <ProjectReference Include="..\MauiTrainApp.Infrastructure\MauiTrainApp.Infrastructure.csproj" />
     <ProjectReference Include="..\MauiTrainApp.Application\MauiTrainApp.Application.csproj" />
+    <ProjectReference Include="..\MauiTrainApp.Presentation\MauiTrainApp.Presentation.csproj" />
   </ItemGroup>
 
-</Project>
+</Project>

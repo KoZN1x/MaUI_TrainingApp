@@ -1,7 +1,3 @@
-using System;
-using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
 using MauiTrainApp.Application.CQRS.Commands.CreateExercise;
 using MauiTrainApp.Application.CQRS.Commands.CreateTrainingPlan;
 using MauiTrainApp.Application.CQRS.Commands.DeleteWorkout;
@@ -14,7 +10,6 @@ using MauiTrainApp.Infrastructure.DI;
 using MauiTrainApp.Tests.Common;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
 namespace MauiTrainApp.Tests.Application;
 

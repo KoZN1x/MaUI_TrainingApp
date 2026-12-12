@@ -1,6 +1,5 @@
 using MauiTrainApp.Application.Extensions;
 using MauiTrainApp.Core.CQRS.Interfaces;
-using MauiTrainApp.Core.CQRS;
 using MauiTrainApp.Domain.Entities;
 using MauiTrainApp.Domain.Interfaces;
 using MauiTrainApp.Domain.ValueObjects;

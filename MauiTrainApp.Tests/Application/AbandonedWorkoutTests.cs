@@ -1,6 +1,3 @@
-using System;
-using System.IO;
-using System.Threading.Tasks;
 using MauiTrainApp.Application.CQRS.Commands.CloseAbandonedWorkouts;
 using MauiTrainApp.Application.CQRS.Queries.GetWorkoutDetails;
 using MauiTrainApp.Application.DI;
@@ -11,7 +8,6 @@ using MauiTrainApp.Domain.ValueObjects;
 using MauiTrainApp.Infrastructure.DI;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
 namespace MauiTrainApp.Tests.Application;
 

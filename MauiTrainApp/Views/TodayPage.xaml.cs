@@ -1,14 +1,13 @@
 using MauiTrainApp.ViewModels;
 using MauiTrainApp.Views.Base;
 
-namespace MauiTrainApp.Views
+namespace MauiTrainApp.Views;
+
+public partial class TodayPage : ContentPageBase
 {
-    public partial class TodayPage : ContentPageBase
+    public TodayPage(TodayViewModel viewModel)
+        : base(viewModel)
     {
-        public TodayPage(TodayViewModel viewModel)
-            : base(viewModel)
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }

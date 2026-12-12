@@ -14,7 +14,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet format whitespace . --folder --verify-no-changes --exclude "**/Migrations/**" "**/bin/**" "**/obj/**"
+      # whitespace + code style (.editorconfig) for every project that does not need the MAUI workload
+      - run: |
+          for p in Domain Application Core Infrastructure Presentation; do
+            dotnet format MauiTrainApp.$p/MauiTrainApp.$p.csproj --verify-no-changes --exclude "**/Migrations/**" || exit 1
+          done
+          dotnet format MauiTrainApp.Tests/MauiTrainApp.Tests.csproj --verify-no-changes --exclude "**/Migrations/**"
       - run: dotnet test MauiTrainApp.Tests/MauiTrainApp.Tests.csproj
 
   client:
@@ -29,5 +34,6 @@ jobs:
           distribution: microsoft
           java-version: 17
       - run: dotnet workload install maui
+      - run: dotnet format MauiTrainApp/MauiTrainApp.Client.csproj --verify-no-changes
       - run: dotnet build MauiTrainApp/MauiTrainApp.Client.csproj -f net10.0-android
       - run: dotnet build MauiTrainApp/MauiTrainApp.Client.csproj -f net10.0-windows10.0.19041.0

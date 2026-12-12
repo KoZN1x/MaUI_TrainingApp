@@ -1,27 +1,22 @@
-using System;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using MauiTrainApp.Application.CQRS.Commands.AddPlannedExerciseSet;
 using MauiTrainApp.Application.CQRS.Commands.CreateExercise;
 using MauiTrainApp.Application.CQRS.Commands.CreateTrainingPlan;
 using MauiTrainApp.Application.CQRS.Commands.DeleteExercise;
 using MauiTrainApp.Application.CQRS.Commands.RemovePlannedExerciseSet;
 using MauiTrainApp.Application.CQRS.Commands.RenameTrainingPlan;
+using MauiTrainApp.Application.CQRS.Commands.StartWorkoutFromPlan;
 using MauiTrainApp.Application.CQRS.Commands.UpdatePlannedExerciseSet;
 using MauiTrainApp.Application.CQRS.Queries.GetExercises;
-using MauiTrainApp.Application.CQRS.Commands.StartWorkoutFromPlan;
 using MauiTrainApp.Application.CQRS.Queries.GetTrainingPlanDetails;
 using MauiTrainApp.Application.CQRS.Queries.GetWorkoutDetails;
 using MauiTrainApp.Application.DI;
 using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Domain.Enums;
-using MauiTrainApp.Domain.ReadModels;
 using MauiTrainApp.Domain.Exceptions;
+using MauiTrainApp.Domain.ReadModels;
 using MauiTrainApp.Infrastructure.DI;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit;
 
 namespace MauiTrainApp.Tests.Application;
 

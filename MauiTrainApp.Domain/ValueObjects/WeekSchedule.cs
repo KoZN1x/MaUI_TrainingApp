@@ -1,100 +1,99 @@
 using MauiTrainApp.Domain.Exceptions;
 
-namespace MauiTrainApp.Domain.ValueObjects
+namespace MauiTrainApp.Domain.ValueObjects;
+
+public readonly record struct WeekSchedule
 {
-    public readonly record struct WeekSchedule
+    private const int FullWeek = 0b111_1111;
+
+    private readonly byte _mask;
+
+    private WeekSchedule(byte mask)
     {
-        private const int FullWeek = 0b111_1111;
+        _mask = mask;
+    }
 
-        private readonly byte _mask;
+    #region Properties
 
-        private WeekSchedule(byte mask)
+    public static WeekSchedule Empty => new(0);
+
+    public int Mask => _mask;
+
+    public bool IsEmpty => _mask == 0;
+
+    public IReadOnlyCollection<DayOfWeek> Days =>
+        [.. Ordered().Where(Contains)];
+
+    #endregion
+
+    #region Methods
+
+    public static WeekSchedule FromMask(int mask)
+    {
+        if (mask < 0 || mask > FullWeek)
         {
-            _mask = mask;
+            throw new InvariantException(ErrorCodes.WeekScheduleMaskOutOfRange, mask);
         }
 
-        #region Properties
+        return new WeekSchedule((byte)mask);
+    }
 
-        public static WeekSchedule Empty => new(0);
+    public static WeekSchedule From(IEnumerable<DayOfWeek> days)
+    {
+        ArgumentNullException.ThrowIfNull(days);
 
-        public int Mask => _mask;
+        var mask = 0;
 
-        public bool IsEmpty => _mask == 0;
-
-        public IReadOnlyCollection<DayOfWeek> Days =>
-            [.. Ordered().Where(Contains)];
-
-        #endregion
-
-        #region Methods
-
-        public static WeekSchedule FromMask(int mask)
+        foreach (var day in days)
         {
-            if (mask < 0 || mask > FullWeek)
-            {
-                throw new InvariantException(ErrorCodes.WeekScheduleMaskOutOfRange, mask);
-            }
-
-            return new WeekSchedule((byte)mask);
+            mask |= Bit(day);
         }
 
-        public static WeekSchedule From(IEnumerable<DayOfWeek> days)
+        return new WeekSchedule((byte)mask);
+    }
+
+    public bool Contains(DayOfWeek day) => (_mask & Bit(day)) != 0;
+
+    public WeekSchedule Toggle(DayOfWeek day) => new((byte)(_mask ^ Bit(day)));
+
+    public int? DaysUntil(DayOfWeek from)
+    {
+        if (IsEmpty)
         {
-            ArgumentNullException.ThrowIfNull(days);
-
-            var mask = 0;
-
-            foreach (var day in days)
-            {
-                mask |= Bit(day);
-            }
-
-            return new WeekSchedule((byte)mask);
-        }
-
-        public bool Contains(DayOfWeek day) => (_mask & Bit(day)) != 0;
-
-        public WeekSchedule Toggle(DayOfWeek day) => new((byte)(_mask ^ Bit(day)));
-
-        public int? DaysUntil(DayOfWeek from)
-        {
-            if (IsEmpty)
-            {
-                return null;
-            }
-
-            for (var offset = 0; offset < 7; offset++)
-            {
-                if (Contains((DayOfWeek)(((int)from + offset) % 7)))
-                {
-                    return offset;
-                }
-            }
-
             return null;
         }
 
-        private static int Bit(DayOfWeek day)
+        for (var offset = 0; offset < 7; offset++)
         {
-            if (day < DayOfWeek.Sunday || day > DayOfWeek.Saturday)
+            if (Contains((DayOfWeek)(((int)from + offset) % 7)))
             {
-                throw new InvariantException(ErrorCodes.DayOfWeekUnsupported, day);
+                return offset;
             }
-
-            return 1 << (int)day;
         }
 
-        private static IEnumerable<DayOfWeek> Ordered()
-        {
-            yield return DayOfWeek.Monday;
-            yield return DayOfWeek.Tuesday;
-            yield return DayOfWeek.Wednesday;
-            yield return DayOfWeek.Thursday;
-            yield return DayOfWeek.Friday;
-            yield return DayOfWeek.Saturday;
-            yield return DayOfWeek.Sunday;
-        }
-
-        #endregion
+        return null;
     }
+
+    private static int Bit(DayOfWeek day)
+    {
+        if (day < DayOfWeek.Sunday || day > DayOfWeek.Saturday)
+        {
+            throw new InvariantException(ErrorCodes.DayOfWeekUnsupported, day);
+        }
+
+        return 1 << (int)day;
+    }
+
+    private static IEnumerable<DayOfWeek> Ordered()
+    {
+        yield return DayOfWeek.Monday;
+        yield return DayOfWeek.Tuesday;
+        yield return DayOfWeek.Wednesday;
+        yield return DayOfWeek.Thursday;
+        yield return DayOfWeek.Friday;
+        yield return DayOfWeek.Saturday;
+        yield return DayOfWeek.Sunday;
+    }
+
+    #endregion
 }

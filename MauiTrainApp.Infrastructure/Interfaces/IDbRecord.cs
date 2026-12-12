@@ -1,9 +1,8 @@
-namespace MauiTrainApp.Infrastructure.Interfaces
+namespace MauiTrainApp.Infrastructure.Interfaces;
+
+internal interface IDbRecord
 {
-    internal interface IDbRecord
-    {
-        Guid Id { get; }
-        DateTimeOffset CreatedAt { get; }
-        DateTimeOffset? UpdatedAt { get; }
-    }
+    Guid Id { get; }
+    DateTimeOffset CreatedAt { get; }
+    DateTimeOffset? UpdatedAt { get; }
 }

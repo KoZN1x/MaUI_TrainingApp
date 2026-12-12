@@ -1,5 +1,4 @@
 using MauiTrainApp.Domain.ReadModels;
-using MauiTrainApp.Domain.Interfaces;
 
 namespace MauiTrainApp.Domain.Interfaces;
 

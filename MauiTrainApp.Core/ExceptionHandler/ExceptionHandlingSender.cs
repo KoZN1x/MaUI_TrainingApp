@@ -1,5 +1,5 @@
-using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Core.CQRS;
+using MauiTrainApp.Core.CQRS.Interfaces;
 using MauiTrainApp.Core.ExceptionHandler.Interfaces;
 using MauiTrainApp.Domain.Exceptions;
 using Microsoft.Extensions.Logging;
