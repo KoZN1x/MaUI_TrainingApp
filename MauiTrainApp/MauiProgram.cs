@@ -34,6 +34,8 @@ public static class MauiProgram
             .AddClient();
 
 #if ANDROID
+        builder.ConfigureMauiHandlers(handlers => handlers.AddHandler<CardList, MauiTrainApp.Handlers.CardListHandler>());
+
         EntryHandler.Mapper.AppendToMapping(nameof(NumericEntry), (handler, view) =>
         {
             if (view is NumericEntry)

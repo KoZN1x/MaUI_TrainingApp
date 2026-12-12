@@ -1,3 +1,4 @@
+using MauiTrainApp.Controls;
 using MauiTrainApp.ViewModels;
 using MauiTrainApp.ViewModels.Items;
 using MauiTrainApp.Views.Base;
@@ -19,6 +20,14 @@ public partial class ExercisesPage : ContentPageBase
     private void OnExerciseSelected(object? sender, SelectionChangedEventArgs e)
     {
         if (TakeSelection<ExerciseRowViewModel>(sender, e) is { } exercise)
+        {
+            _viewModel.OpenExerciseCommand.Execute(exercise);
+        }
+    }
+
+    private void OnExerciseTapped(object? sender, CardTappedEventArgs e)
+    {
+        if (e.Item is ExerciseRowViewModel exercise)
         {
             _viewModel.OpenExerciseCommand.Execute(exercise);
         }

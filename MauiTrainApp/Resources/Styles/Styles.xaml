@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:MauiTrainApp.Controls">
 
     <x:Double x:Key="Space1">3</x:Double>
     <x:Double x:Key="Space2">6</x:Double>
@@ -62,6 +63,13 @@
         <Setter Property="Stroke" Value="Transparent" />
         <Setter Property="Padding" Value="14" />
         <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+    </Style>
+
+    <!-- Card look for virtualized list rows: no Border, no per-frame shape clip; see RoundedSurface. -->
+    <Style x:Key="ListCard" TargetType="controls:RoundedSurface">
+        <Setter Property="FillColor" Value="{StaticResource Surface}" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="15" />
     </Style>
 
     <Style x:Key="Tile" TargetType="Border" BasedOn="{StaticResource Card}">

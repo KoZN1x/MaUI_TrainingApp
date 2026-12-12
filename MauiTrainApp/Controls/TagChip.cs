@@ -1,13 +1,11 @@
 using System.Windows.Input;
-using Microsoft.Maui.Controls.Shapes;
 
 namespace MauiTrainApp.Controls;
 
-public sealed class TagChip : Border
+// A pill-shaped tag: a single Label with a native rounded background, so a list row pays for
+// one view per chip instead of a container and a label inside it.
+public sealed class TagChip : Label
 {
-    public static readonly BindableProperty TextProperty =
-        BindableProperty.Create(nameof(Text), typeof(string), typeof(TagChip), string.Empty, propertyChanged: OnTextChanged);
-
     public static readonly BindableProperty CommandProperty =
         BindableProperty.Create(nameof(Command), typeof(ICommand), typeof(TagChip), propertyChanged: OnCommandChanged);
 
@@ -17,33 +15,19 @@ public sealed class TagChip : Border
     public static readonly BindableProperty KindProperty =
         BindableProperty.Create(nameof(Kind), typeof(TagChipKind), typeof(TagChip), TagChipKind.Neutral, propertyChanged: OnKindChanged);
 
-    private static readonly Color AccentBackground = Color.FromArgb("#2B2741");
-    private static readonly Color AccentStroke = Color.FromArgb("#5D5294");
-    private static readonly Color AccentText = Color.FromArgb("#D2CEFD");
-    private static readonly Color OutlineStroke = Color.FromArgb("#2E3140");
-    private static readonly Color OutlineText = Color.FromArgb("#B2B6CA");
-    private static readonly Color NeutralBackground = Color.FromArgb("#232532");
-    private static readonly Color NeutralText = Color.FromArgb("#CFD3E5");
-
-    private readonly Label _label = new() { FontSize = 11 };
+    private Color _fill = TagChipPalette.For(TagChipKind.Neutral).Fill;
+    private Color _stroke = Colors.Transparent;
 
     private TapGestureRecognizer? _tap;
 
     public TagChip()
     {
-        Padding = new Thickness(9, 4);
+        FontSize = 11;
+        // One more than the old Border padding, which also inset the text by its 1-unit stroke.
+        Padding = new Thickness(10, 5);
         HorizontalOptions = LayoutOptions.Start;
-        StrokeShape = new RoundRectangle { CornerRadius = 999 };
-        StrokeThickness = 1;
-        Content = _label;
 
         ApplyKind();
-    }
-
-    public string Text
-    {
-        get => (string)GetValue(TextProperty);
-        set => SetValue(TextProperty, value);
     }
 
     public ICommand? Command
@@ -64,9 +48,11 @@ public sealed class TagChip : Border
         set => SetValue(KindProperty, value);
     }
 
-    private static void OnTextChanged(BindableObject bindable, object oldValue, object newValue)
+    protected override void OnHandlerChanged()
     {
-        ((TagChip)bindable)._label.Text = (string?)newValue;
+        base.OnHandlerChanged();
+
+        RoundedBackground.Apply(this, _fill, _stroke, 999);
     }
 
     private static void OnCommandChanged(BindableObject bindable, object oldValue, object newValue)
@@ -103,25 +89,10 @@ public sealed class TagChip : Border
 
     private void ApplyKind()
     {
-        switch (Kind)
-        {
-            case TagChipKind.Accent:
-                BackgroundColor = AccentBackground;
-                Stroke = AccentStroke;
-                _label.TextColor = AccentText;
-                break;
+        (_fill, _stroke, var text) = TagChipPalette.For(Kind);
 
-            case TagChipKind.Outline:
-                BackgroundColor = Colors.Transparent;
-                Stroke = OutlineStroke;
-                _label.TextColor = OutlineText;
-                break;
+        TextColor = text;
 
-            default:
-                BackgroundColor = NeutralBackground;
-                Stroke = Colors.Transparent;
-                _label.TextColor = NeutralText;
-                break;
-        }
+        RoundedBackground.Apply(this, _fill, _stroke, 999);
     }
 }

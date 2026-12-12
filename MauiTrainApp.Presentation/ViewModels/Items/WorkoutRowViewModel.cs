@@ -12,8 +12,16 @@ public sealed record WorkoutRowViewModel(
     string DayShortText,
     string MetaText,
     string TagText,
-    TagChipKind TagKind)
+    TagChipKind TagKind) : ICardRow
 {
+    string? ICardRow.LeadingText => DayShortText;
+
+    string ICardRow.Subtitle => MetaText;
+
+    string ICardRow.ChipText => TagText;
+
+    TagChipKind ICardRow.ChipKind => TagKind;
+
     public static WorkoutRowViewModel From(WorkoutListItemReadModel workout)
     {
         var meta = workout.Duration is null

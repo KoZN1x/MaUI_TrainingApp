@@ -166,11 +166,17 @@ classes in parallel makes them knock each other over. Disabled through
   written.
 - The `DbContext` is pooled.
 - Progress reads the history once.
-- The History and Exercises lists are virtualized (`CollectionView`). Their rows
-  are flat (one `Grid`, no root margin, a code-only `TagChip`) and open through
-  list selection, not a tap gesture bound to the page view model, so a recycled
-  row costs little to bind.
+- On Android the History and Exercises lists are a native `RecyclerView`
+  (`CardList`, `Platforms/Android/Handlers/CardListHandler.cs`) with rows built
+  from plain Android views. A MAUI `CollectionView` row costs 1–4 ms to bind and
+  a lot of garbage, which made fast flings stutter; a native row binds in about
+  0.5 ms. Other platforms keep a `CollectionView` with the same look.
+- Cards and chips paint a native rounded background instead of using a
+  `Border`, which on Android clips its content with a GPU stencil every frame.
 - Android Release builds use full AOT, not profiled AOT.
+- The Mono GC nursery is 32 MB on Android (`Platforms/Android/environment.txt`).
+  Each .NET collection also forces a Java GC through the GC bridge and freezes
+  the UI for several frames, so collections should be rare.
 - The workout timer derives elapsed time from `StartedAt`, so it survives
   sleep.
 

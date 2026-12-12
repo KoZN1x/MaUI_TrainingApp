@@ -1,6 +1,6 @@
 namespace MauiTrainApp.ViewModels.Items;
 
-public sealed class WorkoutMonthViewModel : List<WorkoutRowViewModel>
+public sealed class WorkoutMonthViewModel : List<WorkoutRowViewModel>, ICardGroup
 {
     public WorkoutMonthViewModel(string title, string summaryText, IEnumerable<WorkoutRowViewModel> workouts)
         : base(workouts)

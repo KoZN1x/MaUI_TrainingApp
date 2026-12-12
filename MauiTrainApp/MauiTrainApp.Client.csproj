@@ -85,4 +85,10 @@
     <ProjectReference Include="..\MauiTrainApp.Infrastructure\MauiTrainApp.Infrastructure.csproj" />
   </ItemGroup>
 
+  <!-- A larger GC nursery: with the default one, scrolling a list fills it every couple of seconds,
+       and each collection also forces a Java GC through the GC bridge, freezing the UI for several frames. -->
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <AndroidEnvironment Include="Platforms\Android\environment.txt" />
+  </ItemGroup>
+
 </Project>
